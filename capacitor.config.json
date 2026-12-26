@@ -4,7 +4,7 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "url": "הדבק-כאן-את-הקישור-שלך",
+    "url": "https://nave-bip.github.io/world-tycoon-/",
     "cleartext": false,
     "androidScheme": "https"
   },
