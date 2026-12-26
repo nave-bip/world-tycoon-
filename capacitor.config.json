@@ -4,6 +4,8 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
+    "url": "הדבק-כאן-את-הקישור-שלך",
+    "cleartext": false,
     "androidScheme": "https"
   },
   "android": {
