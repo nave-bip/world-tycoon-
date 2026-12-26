@@ -1,0 +1,4451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="screen-orientation" content="landscape" />
+  <title>Timber Tycoon 3D — Low-Poly Empire</title>
+  <style>
+/* ==========================================================================
+   Timber Tycoon 3D — Landscape Mobile UI & Safe-Area Stylesheet
+   ========================================================================== */
+
+:root {
+  --bg-glass: rgba(15, 23, 42, 0.82);
+  --bg-glass-strong: rgba(15, 23, 42, 0.94);
+  --border-glass: rgba(255, 255, 255, 0.14);
+  --accent-gold: #facc15;
+  --accent-green: #22c55e;
+  --accent-blue: #38bdf8;
+  --accent-red: #ef4444;
+  --accent-purple: #a855f7;
+  --text-main: #f8fafc;
+  --text-muted: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0f172a;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text-main);
+  touch-action: none;
+}
+
+#game-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* --- HUD Overlay --- */
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 10;
+}
+
+.hud-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.hud-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: auto;
+  flex-wrap: wrap;
+}
+
+.pill {
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: 999px;
+  padding: 5px 11px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+}
+
+.pill-cash {
+  border-color: rgba(250, 204, 21, 0.5);
+  color: var(--accent-gold);
+  cursor: pointer;
+}
+
+.pill-backpack {
+  border-color: rgba(56, 189, 248, 0.45);
+  color: var(--accent-blue);
+}
+
+.pill-backpack.full {
+  border-color: rgba(239, 68, 68, 0.8);
+  color: #fca5a5;
+  animation: pulseWarn 1s infinite;
+}
+
+@keyframes pulseWarn {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+}
+
+/* --- Investor Progress Bar --- */
+.investor-bar-wrap {
+  pointer-events: auto;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: 12px;
+  padding: 5px 10px;
+  min-width: 175px;
+  max-width: 240px;
+  backdrop-filter: blur(8px);
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s;
+}
+
+.investor-bar-wrap.ready {
+  border-color: var(--accent-gold);
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.45);
+  animation: pulseWarn 1.2s infinite;
+}
+
+.investor-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 4px;
+  gap: 6px;
+}
+
+.biome-tag {
+  color: var(--accent-gold);
+  font-size: 10px;
+  background: rgba(250, 204, 21, 0.14);
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.progress-track {
+  width: 100%;
+  height: 7px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #22c55e, #facc15);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+/* --- Icon Buttons --- */
+.icon-btn {
+  pointer-events: auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--border-glass);
+  background: var(--bg-glass);
+  color: var(--text-main);
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+
+.icon-btn:active {
+  transform: scale(0.92);
+}
+
+/* --- Quest Tracker --- */
+#quest-tracker {
+  position: fixed;
+  top: max(54px, calc(env(safe-area-inset-top) + 46px));
+  left: max(12px, env(safe-area-inset-left));
+  pointer-events: auto;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: 12px;
+  padding: 7px 11px;
+  max-width: 235px;
+  backdrop-filter: blur(8px);
+  z-index: 12;
+  transition: border-color 0.2s;
+}
+
+#quest-tracker.complete {
+  border-color: var(--accent-green);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.4);
+  cursor: pointer;
+}
+
+.quest-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.quest-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.quest-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.quest-claim-btn {
+  background: var(--accent-green);
+  color: #052e16;
+  border: none;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* --- Base HP & Zone Alert Banner --- */
+#status-banner {
+  position: fixed;
+  top: max(56px, calc(env(safe-area-inset-top) + 48px));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  z-index: 12;
+  pointer-events: none;
+}
+
+.base-hp-pill {
+  background: var(--bg-glass);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  border-radius: 10px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  display: none;
+  align-items: center;
+  gap: 6px;
+}
+
+.base-hp-pill.visible {
+  display: flex;
+}
+
+.speed-badge {
+  background: rgba(168, 85, 247, 0.85);
+  border-radius: 8px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 800;
+  display: none;
+}
+
+.speed-badge.visible {
+  display: inline-block;
+}
+
+/* --- Customer Speech Bubble & Floating Numbers --- */
+#world-overlays {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 8;
+}
+
+#customer-bubble {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  background: #ffffff;
+  color: #0f172a;
+  padding: 5px 11px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  border: 2px solid #22c55e;
+  white-space: nowrap;
+  display: none;
+}
+
+#customer-bubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  border-width: 7px 6px 0 6px;
+  border-style: solid;
+  border-color: #ffffff transparent transparent transparent;
+}
+
+.float-text {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  font-size: 15px;
+  font-weight: 900;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+  white-space: nowrap;
+  will-change: transform, opacity;
+}
+
+/* --- Bottom Controls (Joystick Left, Quick Bar + Action Right) --- */
+.hud-bottom {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  width: 100%;
+}
+
+#joystick-zone {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 42vw;
+  height: 55vh;
+  pointer-events: auto;
+  z-index: 11;
+}
+
+#joystick-base {
+  position: absolute;
+  left: max(28px, calc(env(safe-area-inset-left) + 20px));
+  bottom: max(24px, calc(env(safe-area-inset-bottom) + 18px));
+  width: 108px;
+  height: 108px;
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.42);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+#joystick-knob {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffffff, #cbd5e1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  transform: translate(0px, 0px);
+}
+
+.right-controls {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  z-index: 15;
+  pointer-events: auto;
+}
+
+.quick-dock {
+  display: flex;
+  gap: 6px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: 14px;
+  padding: 5px;
+  backdrop-filter: blur(8px);
+}
+
+.dock-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: var(--text-main);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 54px;
+}
+
+.dock-btn:active {
+  transform: scale(0.94);
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.dock-btn span.ico {
+  font-size: 16px;
+}
+
+#action-btn {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.4);
+  background: linear-gradient(145deg, #22c55e, #15803d);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+}
+
+#action-btn:active {
+  transform: scale(0.92);
+}
+
+#action-btn .act-ico {
+  font-size: 22px;
+  line-height: 1;
+}
+
+/* --- Toast Notifications --- */
+#toast-container {
+  position: fixed;
+  top: max(54px, calc(env(safe-area-inset-top) + 46px));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.toast {
+  background: rgba(15, 23, 42, 0.92);
+  border: 1px solid rgba(250, 204, 21, 0.6);
+  color: #fef08a;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+  animation: toastIn 0.25s ease;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Modals (Landscape Optimized) --- */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.72);
+  backdrop-filter: blur(5px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+  padding: 12px;
+}
+
+.modal-backdrop.open {
+  display: flex;
+}
+
+.modal-card {
+  background: var(--bg-glass-strong);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 16px;
+  width: min(680px, 94vw);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+
+.modal-card.compact {
+  width: min(440px, 90vw);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.close-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  color: var(--text-main);
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.modal-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 14px;
+  overflow-x: auto;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.tab-btn {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tab-btn.active {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: var(--accent-blue);
+  color: var(--text-main);
+}
+
+.modal-body {
+  padding: 12px 16px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 8px;
+}
+
+.shop-item {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.shop-item.owned {
+  border-color: rgba(34, 197, 94, 0.45);
+  background: rgba(34, 197, 94, 0.08);
+}
+
+.shop-item.locked {
+  opacity: 0.55;
+}
+
+.item-info h4 {
+  font-size: 13px;
+  font-weight: 800;
+  margin-bottom: 2px;
+}
+
+.item-info p {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.buy-btn {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  min-width: 82px;
+}
+
+.buy-btn:disabled {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+.buy-btn.gold {
+  background: linear-gradient(135deg, #facc15, #d97706);
+  color: #1c1917;
+}
+
+.buy-btn.danger {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  color: #ffffff;
+}
+
+/* --- Settings & Admin Panel --- */
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(255, 255, 255, 0.05);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.admin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.admin-input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.admin-input {
+  flex: 1;
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.pin-display {
+  text-align: center;
+  font-size: 24px;
+  letter-spacing: 0.4em;
+  font-weight: 900;
+  background: rgba(0, 0, 0, 0.4);
+  border-radius: 10px;
+  padding: 10px;
+  margin-bottom: 10px;
+  color: var(--accent-gold);
+}
+
+.pin-pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.pin-key {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 800;
+  padding: 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.pin-key:active {
+  background: rgba(56, 189, 248, 0.35);
+}
+
+/* Portrait Warning Hint (Non-blocking so Canvas desktop/narrow still playable) */
+@media (orientation: portrait) and (max-width: 600px) {
+  .quick-dock {
+    flex-wrap: wrap;
+    max-width: 190px;
+  }
+  .pill {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+}
+
+</style>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- World-Projected Floating Overlays -->
+  <div id="world-overlays">
+    <div id="customer-bubble">🪵 0/5</div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container"></div>
+
+  <!-- Compact Quest Tracker -->
+  <div id="quest-tracker" title="Tap to claim completed quest">
+    <div class="quest-header">
+      <span>🎯 Quest</span>
+      <span id="quest-progress">0/5</span>
+    </div>
+    <div class="quest-title" id="quest-title">Chop 5 Trees</div>
+    <div class="quest-footer">
+      <span style="color:#facc15;font-weight:800;" id="quest-reward">+$90</span>
+      <button class="quest-claim-btn" id="quest-claim-btn" style="display:none;">CLAIM</button>
+    </div>
+  </div>
+
+  <!-- Right Status Indicators -->
+  <div id="status-banner">
+    <div class="base-hp-pill" id="base-hp-pill">
+      <span id="hud-base-hp">🏰 120/120</span>
+    </div>
+    <div class="speed-badge" id="speed-badge">⏩ x2 Speed</div>
+  </div>
+
+  <!-- Main Landscape HUD -->
+  <div id="hud">
+    <div class="hud-top">
+      <div class="hud-group">
+        <div class="pill pill-cash" id="pill-cash" title="Hold 1.5s for Diagnostics">
+          <span>💵</span><span id="hud-cash">$0</span>
+        </div>
+        <div class="pill"><span>🪵</span><span id="hud-wood">0</span></div>
+        <div class="pill"><span>🥩</span><span id="hud-meat">0</span></div>
+        <div class="pill"><span>🪙</span><span id="hud-gold">0</span></div>
+        <div class="pill pill-backpack" id="hud-backpack-pill">
+          <span>🎒</span><span id="hud-backpack">0/20</span>
+        </div>
+      </div>
+
+      <div class="investor-bar-wrap" id="investor-bar" title="Next Investor Milestone">
+        <div class="investor-top">
+          <span class="biome-tag" id="hud-biome">Emerald Forest (x1)</span>
+          <span id="hud-investor-txt">$0 / $1.00M</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="hud-investor-fill"></div>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="pill" id="hud-time">☀️ Day</div>
+        <button class="icon-btn" id="btn-mute" aria-label="Toggle Sound">🔊</button>
+        <button class="icon-btn" id="btn-settings" aria-label="Settings">⚙️</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Left Multi-Touch Virtual Joystick -->
+  <div id="joystick-zone">
+    <div id="joystick-base">
+      <div id="joystick-knob"></div>
+    </div>
+  </div>
+
+  <!-- Bottom-Right Quick Shop Dock & Action Button -->
+  <div class="right-controls">
+    <div class="quick-dock">
+      <button class="dock-btn" id="dock-tools"><span class="ico">🪓</span><span>Tools</span></button>
+      <button class="dock-btn" id="dock-upgrades"><span class="ico">🎒</span><span>Player</span></button>
+      <button class="dock-btn" id="dock-base"><span class="ico">🏰</span><span>Base</span></button>
+      <button class="dock-btn" id="dock-auto"><span class="ico">🚜</span><span>Auto</span></button>
+    </div>
+    <button id="action-btn" aria-label="Action">
+      <span class="act-ico" id="action-ico">🪓</span>
+      <span id="action-lbl">CHOP</span>
+    </button>
+  </div>
+
+  <!-- Shop Modal -->
+  <div class="modal-backdrop" id="modal-shop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">🛒 Tycoon Shops &amp; Upgrades</div>
+        <button class="close-btn" data-close-modal="1">✕</button>
+      </div>
+      <div class="modal-tabs" id="shop-tabs"></div>
+      <div class="modal-body" id="shop-body"></div>
+    </div>
+  </div>
+
+  <!-- Investor Buyout & Rebirth Modal -->
+  <div class="modal-backdrop" id="modal-investor">
+    <div class="modal-card compact">
+      <div class="modal-header">
+        <div class="modal-title">🚁 Investor Buyout Offer</div>
+        <button class="close-btn" data-close-modal="1">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row"><span>Buyout Target</span><strong id="investor-target-text" style="color:#facc15;">$1.00M</strong></div>
+        <div class="setting-row"><span>Your Cash</span><strong id="investor-cash-text">$0</strong></div>
+        <div class="setting-row"><span>New Biome</span><strong id="investor-next-biome" style="color:#38bdf8;">Snowy Forest</strong></div>
+        <div class="setting-row"><span>Permanent Bonus</span><strong id="investor-next-mult" style="color:#4ade80;">x3 Permanent Income</strong></div>
+        <div class="setting-row"><span>Starting Cash</span><strong id="investor-start-cash">$2.5K</strong></div>
+        <div class="setting-row"><span>Exclusive Skin</span><strong id="investor-skin">Frost Explorer</strong></div>
+        <p style="font-size:11px;color:#94a3b8;line-height:1.4;">Accepting resets buildings and tools to Lv 1 in a brand-new biome while keeping your permanent income multiplier and unlocked skin.</p>
+        <button class="buy-btn gold" id="btn-accept-rebirth" style="width:100%;padding:11px;font-size:14px;">Accept Buyout &amp; Rebirth!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Earnings Modal -->
+  <div class="modal-backdrop" id="modal-offline">
+    <div class="modal-card compact">
+      <div class="modal-header">
+        <div class="modal-title">🌙 Welcome Back!</div>
+        <button class="close-btn" data-close-modal="1">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center;">
+        <p style="font-size:13px;color:#cbd5e1;">Your automated camp worked while you were away (<strong id="offline-time-text">1h</strong>, capped at 4h).</p>
+        <div style="font-size:28px;font-weight:900;color:#4ade80;margin:8px 0;" id="offline-earned-text">$0</div>
+        <button class="buy-btn" id="btn-claim-offline" style="width:100%;padding:10px;font-size:14px;">Claim Offline Cash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="modal-settings">
+    <div class="modal-card compact">
+      <div class="modal-header">
+        <div class="modal-title">⚙️ Settings</div>
+        <button class="close-btn" data-close-modal="1">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-row">
+          <span>Dynamic Shadows (60 FPS)</span>
+          <button class="buy-btn" id="btn-toggle-shadows" style="min-width:64px;">ON</button>
+        </div>
+        <div class="setting-row">
+          <span>Manual Cloud/Local Save</span>
+          <button class="buy-btn" id="btn-save-now" style="min-width:86px;">Save Now</button>
+        </div>
+        <div class="setting-row">
+          <span style="color:#94a3b8;font-size:12px;">Controls: Left Joystick / WASD • Auto-Interact</span>
+        </div>
+        <div class="setting-row" style="opacity:0.75;">
+          <span style="font-size:12px;color:#94a3b8;">System Diagnostics</span>
+          <button class="buy-btn" id="btn-open-pin" style="background:rgba(255,255,255,0.12);color:#cbd5e1;min-width:74px;">Access</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Secret PIN Prompt Modal -->
+  <div class="modal-backdrop" id="modal-pin">
+    <div class="modal-card compact">
+      <div class="modal-header">
+        <div class="modal-title">🔐 Enter Access Code</div>
+        <button class="close-btn" data-close-modal="1">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="pin-display" id="pin-display">----</div>
+        <div class="pin-pad">
+          <button class="pin-key" data-key="1">1</button>
+          <button class="pin-key" data-key="2">2</button>
+          <button class="pin-key" data-key="3">3</button>
+          <button class="pin-key" data-key="4">4</button>
+          <button class="pin-key" data-key="5">5</button>
+          <button class="pin-key" data-key="6">6</button>
+          <button class="pin-key" data-key="7">7</button>
+          <button class="pin-key" data-key="8">8</button>
+          <button class="pin-key" data-key="9">9</button>
+          <button class="pin-key" data-key="C">C</button>
+          <button class="pin-key" data-key="0">0</button>
+          <button class="pin-key" data-key="OK" style="background:rgba(34,197,94,0.35);">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Secret Admin Panel Modal -->
+  <div class="modal-backdrop" id="modal-admin">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">🛠️ Secret Admin Panel</div>
+        <button class="close-btn" data-close-modal="1">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="admin-grid">
+          <button class="buy-btn gold" id="adm-cash-10k">+$10K</button>
+          <button class="buy-btn gold" id="adm-cash-1m">+$1M</button>
+          <button class="buy-btn gold" id="adm-cash-10m">+$10M</button>
+        </div>
+        <div class="admin-input-row">
+          <input type="number" class="admin-input" id="adm-cash-custom" placeholder="Custom cash amount..." />
+          <button class="buy-btn" id="adm-cash-custom-btn">Add Cash</button>
+        </div>
+        <div class="admin-grid">
+          <button class="buy-btn" id="adm-unlock-all">Unlock All Zones</button>
+          <button class="buy-btn" id="adm-max-tools">Max Tools (T8)</button>
+          <button class="buy-btn" id="adm-spawn-bears">Spawn 3 Bears</button>
+        </div>
+        <div class="admin-grid">
+          <button class="buy-btn" id="adm-speed-1">Speed x1</button>
+          <button class="buy-btn" id="adm-speed-2">Speed x2</button>
+          <button class="buy-btn" id="adm-speed-5">Speed x5</button>
+        </div>
+        <div class="admin-grid">
+          <button class="buy-btn gold" id="adm-summon-investor">Summon Investor</button>
+          <button class="buy-btn gold" id="adm-trigger-rebirth">Trigger Rebirth</button>
+          <button class="buy-btn danger" id="adm-reset-save">Full Save Reset</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+/* ==========================================================================
+   Timber Tycoon 3D — Game Configuration & Economy Balance
+   Tuned for 4–6 hours of progression to $1,000,000 (First Investor Rebirth)
+   ========================================================================== */
+
+window.GAME_CONFIG = {
+  SAVE_KEY: 'timber_tycoon_3d_save_v1',
+  AUTO_SAVE_INTERVAL_MS: 10000,
+  MAX_OFFLINE_SECONDS: 4 * 3600, // 4 hours cap
+  DAY_CYCLE_SECONDS: 180,        // 3 minutes per full day/night cycle
+  WORLD_BOUNDS: { minX: -54, maxX: 54, minZ: -44, maxZ: 44 },
+
+  RESOURCE_VALUES: {
+    wood: 10,
+    meat: 85,
+    gold: 450
+  },
+
+  UNLOCK_MILESTONES: {
+    bearZoneNetWorth: 5000,
+    goldCaveNetWorth: 50000
+  },
+
+  AXES: [
+    { tier: 1, name: 'Wood Axe',     cost: 0,      damage: 14, yield: 1,  bladeColor: 0x9c6b3e, handleColor: 0x6b4423, emissive: 0x000000, scale: 1.0 },
+    { tier: 2, name: 'Stone Axe',    cost: 120,    damage: 22, yield: 2,  bladeColor: 0x8e959c, handleColor: 0x6b4423, emissive: 0x000000, scale: 1.05 },
+    { tier: 3, name: 'Copper Axe',   cost: 450,    damage: 34, yield: 3,  bladeColor: 0xd97a41, handleColor: 0x5c3a21, emissive: 0x000000, scale: 1.08 },
+    { tier: 4, name: 'Iron Axe',     cost: 1500,   damage: 50, yield: 5,  bladeColor: 0xcbd5e1, handleColor: 0x475569, emissive: 0x000000, scale: 1.12 },
+    { tier: 5, name: 'Steel Axe',    cost: 4800,   damage: 72, yield: 8,  bladeColor: 0x64748b, handleColor: 0x1e293b, emissive: 0x112233, scale: 1.16 },
+    { tier: 6, name: 'Titanium Axe', cost: 16000,  damage: 105, yield: 13, bladeColor: 0x38bdf8, handleColor: 0x0f172a, emissive: 0x0ea5e9, scale: 1.2 },
+    { tier: 7, name: 'Plasma Axe',   cost: 62000,  damage: 155, yield: 22, bladeColor: 0xc084fc, handleColor: 0x1e1b4b, emissive: 0xa855f7, scale: 1.24 },
+    { tier: 8, name: 'Laser Axe',    cost: 240000, damage: 240, yield: 38, bladeColor: 0xf43f5e, handleColor: 0x09090b, emissive: 0xe11d48, scale: 1.3 }
+  ],
+
+  SWORDS: [
+    { tier: 0, name: 'No Sword',         cost: 0,      damage: 10,  yield: 1,  bladeColor: 0x777777, hiltColor: 0x444444, emissive: 0x000000, scale: 0.9 },
+    { tier: 1, name: 'Wooden Sword',     cost: 500,    damage: 25,  yield: 1,  bladeColor: 0xa67c52, hiltColor: 0x5c3a21, emissive: 0x000000, scale: 1.0 },
+    { tier: 2, name: 'Stone Blade',      cost: 1800,   damage: 42,  yield: 2,  bladeColor: 0x94a3b8, hiltColor: 0x475569, emissive: 0x000000, scale: 1.05 },
+    { tier: 3, name: 'Iron Broadsword',  cost: 5500,   damage: 68,  yield: 3,  bladeColor: 0xe2e8f0, hiltColor: 0xb45309, emissive: 0x000000, scale: 1.1 },
+    { tier: 4, name: 'Steel Greatsword', cost: 15000,  damage: 105, yield: 5,  bladeColor: 0x94a3b8, hiltColor: 0x1e293b, emissive: 0x1e293b, scale: 1.16 },
+    { tier: 5, name: 'Knight Saber',     cost: 42000,  damage: 155, yield: 8,  bladeColor: 0xfbbf24, hiltColor: 0x78350f, emissive: 0x92400e, scale: 1.2 },
+    { tier: 6, name: 'Titanium Katana',  cost: 115000, damage: 220, yield: 12, bladeColor: 0x38bdf8, hiltColor: 0x0f172a, emissive: 0x0284c7, scale: 1.24 },
+    { tier: 7, name: 'Frostbite Edge',   cost: 300000, damage: 320, yield: 18, bladeColor: 0x67e8f9, hiltColor: 0x164e63, emissive: 0x06b6d4, scale: 1.28 },
+    { tier: 8, name: 'Solar Plasma',     cost: 750000, damage: 480, yield: 28, bladeColor: 0xfb923c, hiltColor: 0x431407, emissive: 0xf97316, scale: 1.34 }
+  ],
+
+  PICKAXES: [
+    { tier: 0, name: 'No Pickaxe',     cost: 0,       damage: 12,  yield: 1,  headColor: 0x777777, handleColor: 0x444444, emissive: 0x000000, scale: 0.9 },
+    { tier: 1, name: 'Stone Pickaxe',  cost: 8000,    damage: 28,  yield: 1,  headColor: 0x94a3b8, handleColor: 0x6b4423, emissive: 0x000000, scale: 1.0 },
+    { tier: 2, name: 'Iron Pickaxe',   cost: 22000,   damage: 48,  yield: 2,  headColor: 0xe2e8f0, handleColor: 0x5c3a21, emissive: 0x000000, scale: 1.05 },
+    { tier: 3, name: 'Steel Pickaxe',  cost: 55000,   damage: 78,  yield: 3,  headColor: 0x64748b, handleColor: 0x1e293b, emissive: 0x0f172a, scale: 1.1 },
+    { tier: 4, name: 'Cobalt Pickaxe', cost: 130000,  damage: 120, yield: 5,  headColor: 0x3b82f6, handleColor: 0x1e3a8a, emissive: 0x1d4ed8, scale: 1.15 },
+    { tier: 5, name: 'Titanium Pick',  cost: 280000,  damage: 180, yield: 8,  headColor: 0x22d3ee, handleColor: 0x0f172a, emissive: 0x0891b2, scale: 1.2 },
+    { tier: 6, name: 'Diamond Drill',  cost: 550000,  damage: 265, yield: 13, headColor: 0x67e8f9, handleColor: 0x1e1b4b, emissive: 0x06b6d4, scale: 1.24 },
+    { tier: 7, name: 'Plasma Pick',    cost: 1200000, damage: 390, yield: 20, headColor: 0xe879f9, handleColor: 0x3b0764, emissive: 0xc026d3, scale: 1.28 },
+    { tier: 8, name: 'Quantum Bore',   cost: 3000000, damage: 580, yield: 34, headColor: 0xfde047, handleColor: 0x422006, emissive: 0xeab308, scale: 1.34 }
+  ],
+
+  PLAYER_UPGRADES: {
+    backpack: {
+      name: 'Backpack Capacity',
+      icon: '🎒',
+      desc: 'Carry more Wood, Meat & Gold before returning',
+      baseCost: 80,
+      costMult: 2.05,
+      maxLevel: 10,
+      valueAt: (lv) => 20 + lv * 18 + (lv >= 5 ? (lv - 4) * 25 : 0)
+    },
+    speed: {
+      name: 'Movement Speed',
+      icon: '⚡',
+      desc: 'Run faster across forest, bear zone & caves',
+      baseCost: 150,
+      costMult: 2.2,
+      maxLevel: 8,
+      valueAt: (lv) => +(9.5 + lv * 1.15).toFixed(2)
+    },
+    magnet: {
+      name: 'Resource Magnet',
+      icon: '🧲',
+      desc: 'Automatically pull nearby dropped resources',
+      baseCost: 220,
+      costMult: 2.3,
+      maxLevel: 8,
+      valueAt: (lv) => +(3.2 + lv * 1.6).toFixed(1)
+    }
+  },
+
+  BASE_TIERS: [
+    { level: 1, name: 'Simple Tent',    cost: 0,     maxHp: 120, desc: 'Starting camp shelter' },
+    { level: 2, name: 'Wooden Cabin',   cost: 4000,  maxHp: 300, desc: 'Sturdy timber cabin + storage boost' },
+    { level: 3, name: 'Timber Lodge',   cost: 18000, maxHp: 650, desc: 'Reinforced lodge + faster base regen' },
+    { level: 4, name: 'Stone Fortress', cost: 50000, maxHp: 1500, desc: 'Massive fortress — unlocks the Gold Cave!' }
+  ],
+
+  DEFENSES: {
+    fence: [
+      { level: 0, name: 'No Fence',         cost: 0,     hpBonus: 0,   slowFactor: 1.0,  desc: 'Base perimeter open' },
+      { level: 1, name: 'Wooden Fence',     cost: 2500,  hpBonus: 200, slowFactor: 0.72, desc: 'Slows attacking bears' },
+      { level: 2, name: 'Iron Palisade',    cost: 12000, hpBonus: 550, slowFactor: 0.55, desc: 'Heavy iron barrier' },
+      { level: 3, name: 'Fortified Walls',  cost: 40000, hpBonus: 1200, slowFactor: 0.42, desc: 'Stone & steel ramparts' }
+    ],
+    tower: [
+      { level: 0, name: 'No Watchtower',    cost: 0,     dps: 0,   range: 0,  autoCollect: false, desc: 'Unprotected camp' },
+      { level: 1, name: 'Archer Tower',     cost: 6000,  dps: 26,  range: 19, autoCollect: false, desc: 'Fires arrows at bears' },
+      { level: 2, name: 'Twin Ballista',    cost: 22000, dps: 68,  range: 24, autoCollect: false, desc: 'Rapid high-damage bolts' },
+      { level: 3, name: 'Auto-Turret MK3',  cost: 75000, dps: 165, range: 30, autoCollect: true,  desc: 'Laser turret + auto-collects bear meat!' }
+    ]
+  },
+
+  AUTOMATION: {
+    tractor: {
+      name: 'Logging Tractor',
+      icon: '🚜',
+      maxLevel: 4, // Lv 1 unlocks tractor, Lv 2-4 are the 3 speed & capacity upgrades
+      costs: [0, 1200, 3500, 10500, 28000],
+      speedAt: (lv) => lv === 0 ? 0 : 6.2 + (lv - 1) * 2.2,
+      capAt: (lv) => lv === 0 ? 0 : 10 + (lv - 1) * 12,
+      descAt: (lv) => lv === 0 ? 'Drives through forest, chops trees & delivers wood' : `Speed & Capacity Upgrade ${lv}/3`
+    },
+    hunter: {
+      name: 'Auto-Hunter',
+      icon: '🏹',
+      maxLevel: 3,
+      costs: [0, 35000, 110000, 320000],
+      dpsAt: (lv) => lv === 0 ? 0 : [0, 45, 115, 260][lv],
+      yieldAt: (lv) => lv === 0 ? 0 : [0, 2, 5, 11][lv],
+      descAt: (lv) => lv === 0 ? 'Patrols Bear Zone & delivers meat to storage' : `Hunter Gear Tier ${lv + 1}`
+    },
+    miner: {
+      name: 'Auto-Miner Cart',
+      icon: '⛏️',
+      maxLevel: 3,
+      costs: [0, 65000, 180000, 450000],
+      rateAt: (lv) => lv === 0 ? 0 : [0, 1.5, 4.0, 9.5][lv],
+      descAt: (lv) => lv === 0 ? 'Minecart extracts gold ore from cave automatically' : `Minecart Capacity Tier ${lv + 1}`
+    },
+    salesManager: {
+      name: 'Sales Manager',
+      icon: '💼',
+      maxLevel: 3,
+      costs: [0, 95000, 250000, 600000],
+      intervalAt: (lv) => lv === 0 ? 999 : [999, 2.6, 1.4, 0.7][lv],
+      descAt: (lv) => lv === 0 ? 'Automatically sells stored resources to customers' : `Faster Checkout Tier ${lv + 1}`
+    }
+  },
+
+  BIOMES: [
+    {
+      id: 0,
+      name: 'Emerald Forest',
+      mult: 1,
+      startCash: 0,
+      skinName: 'Timberjack',
+      skinShirt: 0xdc2626,
+      skinHat: 0x78350f,
+      groundColor: 0x4d8b3c,
+      bearGroundColor: 0x36642b,
+      treeFoliage: [0x2d7a36, 0x3b9444, 0x22632b],
+      trunkColor: 0x6b4423,
+      skyDay: 0x7ec8e3,
+      skySunset: 0xf4976c,
+      skyNight: 0x0d1b2a,
+      fogColor: 0x7ec8e3,
+      rockColor: 0x6c757d
+    },
+    {
+      id: 1,
+      name: 'Snowy Forest',
+      mult: 3,
+      startCash: 2500,
+      skinName: 'Frost Explorer',
+      skinShirt: 0x0284c7,
+      skinHat: 0xe0f2fe,
+      groundColor: 0xdcebf7,
+      bearGroundColor: 0xb8d4e8,
+      treeFoliage: [0x2a6f68, 0x3d8b82, 0xe2f1f8],
+      trunkColor: 0x543b28,
+      skyDay: 0xa5d8ff,
+      skySunset: 0xd9a7c7,
+      skyNight: 0x0b132b,
+      fogColor: 0xcce6f4,
+      rockColor: 0x7a8b99
+    },
+    {
+      id: 2,
+      name: 'Canyon Desert',
+      mult: 10,
+      startCash: 15000,
+      skinName: 'Desert Nomad',
+      skinShirt: 0xd97706,
+      skinHat: 0xfef3c7,
+      groundColor: 0xd99b52,
+      bearGroundColor: 0xb87538,
+      treeFoliage: [0x6b8e23, 0x4f772d, 0x809c32],
+      trunkColor: 0x7f4f24,
+      skyDay: 0x89c2d9,
+      skySunset: 0xe76f51,
+      skyNight: 0x1a1423,
+      fogColor: 0xe6be8a,
+      rockColor: 0xa45c3c
+    },
+    {
+      id: 3,
+      name: 'Volcanic Island',
+      mult: 30,
+      startCash: 100000,
+      skinName: 'Magma Baron',
+      skinShirt: 0x991b1b,
+      skinHat: 0xfbbf24,
+      groundColor: 0x3b3536,
+      bearGroundColor: 0x2b2324,
+      treeFoliage: [0xc2410c, 0xea580c, 0x7c2d12],
+      trunkColor: 0x27272a,
+      skyDay: 0x64748b,
+      skySunset: 0xc2410c,
+      skyNight: 0x180909,
+      fogColor: 0x52484a,
+      rockColor: 0x262122
+    }
+  ],
+
+  QUESTS: [
+    { id: 'q1',  title: 'Chop 5 Trees',              type: 'treesChopped',   target: 5,       reward: 90 },
+    { id: 'q2',  title: 'Serve 2 Customers',         type: 'ordersFilled',   target: 2,       reward: 150 },
+    { id: 'q3',  title: 'Buy Stone Axe',             type: 'axeTier',        target: 2,       reward: 250 },
+    { id: 'q4',  title: 'Upgrade Backpack Lv 2',     type: 'backpackLv',     target: 2,       reward: 400 },
+    { id: 'q5',  title: 'Buy Logging Tractor',       type: 'tractorLv',      target: 1,       reward: 1000 },
+    { id: 'q6',  title: 'Unlock Bear Zone ($5K)',    type: 'bearUnlocked',   target: 1,       reward: 1800 },
+    { id: 'q7',  title: 'Buy Wooden Sword',          type: 'swordTier',      target: 1,       reward: 2200 },
+    { id: 'q8',  title: 'Defeat 5 Bears',            type: 'bearsKilled',    target: 5,       reward: 3500 },
+    { id: 'q9',  title: 'Build Wooden Cabin',        type: 'baseLevel',      target: 2,       reward: 5000 },
+    { id: 'q10', title: 'Build Archer Watchtower',   type: 'towerLevel',     target: 1,       reward: 8500 },
+    { id: 'q11', title: 'Unlock Gold Cave ($50K)',   type: 'caveUnlocked',   target: 1,       reward: 20000 },
+    { id: 'q12', title: 'Mine 10 Gold Veins',        type: 'goldMined',      target: 10,      reward: 35000 },
+    { id: 'q13', title: 'Hire Sales Manager',        type: 'salesLevel',     target: 1,       reward: 75000 },
+    { id: 'q14', title: 'Reach Investor Target',     type: 'investorReady',  target: 1,       reward: 150000 }
+  ],
+
+  getInvestorTarget(rebirthCount) {
+    return 1000000 * Math.pow(10, rebirthCount);
+  },
+
+  getBiome(rebirthCount) {
+    const idx = rebirthCount % this.BIOMES.length;
+    const base = this.BIOMES[idx];
+    const loop = Math.floor(rebirthCount / this.BIOMES.length);
+    const mult = loop === 0 ? base.mult : base.mult * Math.pow(10, loop * 2);
+    const startCash = loop === 0 ? base.startCash : Math.max(100000, base.startCash * Math.pow(10, loop));
+    return Object.assign({}, base, { mult, startCash, loop });
+  },
+
+  formatMoney(n) {
+    if (!isFinite(n)) return '$0';
+    const abs = Math.abs(n);
+    const sign = n < 0 ? '-' : '';
+    if (abs >= 1e12) return sign + '$' + (abs / 1e12).toFixed(2) + 'T';
+    if (abs >= 1e9)  return sign + '$' + (abs / 1e9).toFixed(2) + 'B';
+    if (abs >= 1e6)  return sign + '$' + (abs / 1e6).toFixed(2) + 'M';
+    if (abs >= 1e3)  return sign + '$' + (abs / 1e3).toFixed(1) + 'K';
+    return sign + '$' + Math.floor(abs).toLocaleString();
+  }
+};
+
+</script>
+  <script>
+/* ==========================================================================
+   Timber Tycoon 3D — Procedural Web Audio API Sound Engine
+   Zero external audio dependencies; unlocks on first user touch/click.
+   ========================================================================== */
+
+window.SoundFX = (function () {
+  let ctx = null;
+  let muted = false;
+
+  function ensureContext() {
+    if (muted) return null;
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try {
+        ctx = new AC();
+      } catch (e) {
+        return null;
+      }
+    }
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    return ctx;
+  }
+
+  function unlock() {
+    ensureContext();
+  }
+
+  function setMuted(val) {
+    muted = !!val;
+  }
+
+  function isMuted() {
+    return muted;
+  }
+
+  function tone(freq, endFreq, duration, type, volume, delay = 0) {
+    const c = ensureContext();
+    if (!c) return;
+    const now = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type || 'triangle';
+    osc.frequency.setValueAtTime(freq, now);
+    if (endFreq !== freq) {
+      osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+    }
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  function noiseBurst(duration, volume, filterFreq) {
+    const c = ensureContext();
+    if (!c) return;
+    const sampleRate = c.sampleRate;
+    const length = Math.floor(sampleRate * duration);
+    const buffer = c.createBuffer(1, length, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < length; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (length * 0.35));
+    }
+    const src = c.createBufferSource();
+    src.buffer = buffer;
+    const filter = c.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = filterFreq || 900;
+    const gain = c.createGain();
+    gain.gain.value = volume;
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(c.destination);
+    src.start();
+  }
+
+  return {
+    unlock,
+    setMuted,
+    isMuted,
+    chop() {
+      tone(190, 75, 0.09, 'triangle', 0.18);
+      noiseBurst(0.07, 0.14, 700);
+    },
+    treeFall() {
+      tone(140, 42, 0.28, 'sawtooth', 0.14);
+      noiseBurst(0.22, 0.12, 420);
+    },
+    slash() {
+      tone(520, 140, 0.11, 'sawtooth', 0.14);
+      noiseBurst(0.08, 0.12, 1800);
+    },
+    bearRoar() {
+      tone(130, 58, 0.32, 'sawtooth', 0.16);
+      tone(95, 48, 0.32, 'square', 0.08, 0.03);
+    },
+    mine() {
+      tone(980, 1420, 0.08, 'sine', 0.14);
+      tone(620, 260, 0.09, 'triangle', 0.12);
+    },
+    pickup() {
+      tone(540, 880, 0.08, 'sine', 0.11);
+    },
+    cash() {
+      tone(880, 880, 0.09, 'sine', 0.15, 0);
+      tone(1318, 1318, 0.16, 'sine', 0.15, 0.07);
+    },
+    upgrade() {
+      tone(440, 440, 0.1, 'triangle', 0.14, 0);
+      tone(554, 554, 0.1, 'triangle', 0.14, 0.08);
+      tone(659, 659, 0.12, 'triangle', 0.15, 0.16);
+      tone(880, 880, 0.24, 'triangle', 0.16, 0.24);
+    },
+    turret() {
+      tone(720, 220, 0.09, 'square', 0.09);
+    },
+    helicopter() {
+      tone(95, 85, 0.16, 'sawtooth', 0.08);
+      tone(95, 85, 0.16, 'sawtooth', 0.08, 0.18);
+    },
+    rebirth() {
+      [523, 659, 784, 1046, 1318].forEach((f, i) => {
+        tone(f, f * 1.02, 0.24, 'triangle', 0.15, i * 0.09);
+      });
+    },
+    error() {
+      tone(220, 160, 0.14, 'sawtooth', 0.12);
+    }
+  };
+})();
+
+</script>
+  <script>
+/* ==========================================================================
+   Timber Tycoon 3D — Low-Poly 3D World, Biomes, Day/Night & Collisions
+   ========================================================================== */
+
+window.WorldBuilder = (function () {
+  function disposeObject(obj) {
+    if (!obj) return;
+    obj.traverse((child) => {
+      if (child.isMesh) {
+        if (child.geometry && !child.geometry.userData.shared) {
+          child.geometry.dispose();
+        }
+        if (child.material) {
+          if (Array.isArray(child.material)) {
+            child.material.forEach((m) => {
+              if (m && !m.userData.shared) m.dispose();
+            });
+          } else if (!child.material.userData.shared) {
+            child.material.dispose();
+          }
+        }
+      }
+    });
+  }
+
+  function makeMat(color, opts = {}) {
+    return new THREE.MeshStandardMaterial(Object.assign({
+      color,
+      roughness: 0.82,
+      metalness: 0.08,
+      flatShading: true
+    }, opts));
+  }
+
+  function createWorld(scene, biome) {
+    const worldGroup = new THREE.Group();
+    scene.add(worldGroup);
+
+    const colliders = []; // { type: 'circle', x, z, r, active, tag } or { type: 'box', minX, maxX, minZ, maxZ, active, tag }
+    const nightLights = []; // point lights & emissive lanterns toggled at night
+    const trees = [];
+    const goldVeins = [];
+    const shopPads = [];
+    const dynamicGroups = {
+      base: new THREE.Group(),
+      fence: new THREE.Group(),
+      tower: new THREE.Group(),
+      bearGate: new THREE.Group(),
+      caveGate: new THREE.Group(),
+      mineTrack: new THREE.Group()
+    };
+    Object.values(dynamicGroups).forEach((g) => worldGroup.add(g));
+
+    // --- Ground Planes ---
+    const mainGround = new THREE.Mesh(
+      new THREE.PlaneGeometry(130, 110),
+      makeMat(biome.groundColor, { roughness: 0.95 })
+    );
+    mainGround.rotation.x = -Math.PI / 2;
+    mainGround.receiveShadow = true;
+    worldGroup.add(mainGround);
+
+    // Bear Zone ground patch (east side)
+    const bearGround = new THREE.Mesh(
+      new THREE.PlaneGeometry(36, 56),
+      makeMat(biome.bearGroundColor, { roughness: 0.96 })
+    );
+    bearGround.rotation.x = -Math.PI / 2;
+    bearGround.position.set(34, 0.02, 10);
+    bearGround.receiveShadow = true;
+    worldGroup.add(bearGround);
+
+    // Base clearing dirt pad
+    const basePad = new THREE.Mesh(
+      new THREE.CylinderGeometry(13.5, 14.5, 0.14, 16),
+      makeMat(0xa68a64, { roughness: 0.95 })
+    );
+    basePad.position.set(0, 0.01, -1);
+    basePad.receiveShadow = true;
+    worldGroup.add(basePad);
+
+    // Cave floor (northwest)
+    const caveFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(32, 26),
+      makeMat(0x2d2a32, { roughness: 0.92 })
+    );
+    caveFloor.rotation.x = -Math.PI / 2;
+    caveFloor.position.set(-31, 0.03, -29);
+    caveFloor.receiveShadow = true;
+    worldGroup.add(caveFloor);
+
+    // --- Helipad (for Investor NPC) ---
+    const helipadGroup = new THREE.Group();
+    helipadGroup.position.set(10.5, 0.05, -17.5);
+    const padBase = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 4.8, 0.18, 12), makeMat(0x334155));
+    padBase.receiveShadow = true;
+    helipadGroup.add(padBase);
+    const padRing = new THREE.Mesh(new THREE.RingGeometry(3.5, 4.0, 24), makeMat(0xfacc15, { side: THREE.DoubleSide }));
+    padRing.rotation.x = -Math.PI / 2;
+    padRing.position.y = 0.11;
+    helipadGroup.add(padRing);
+    // Letter H on helipad
+    const hMat = makeMat(0xf8fafc);
+    const hLeft = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.05, 2.6), hMat);
+    hLeft.position.set(-0.9, 0.11, 0);
+    const hRight = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.05, 2.6), hMat);
+    hRight.position.set(0.9, 0.11, 0);
+    const hMid = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.05, 0.45), hMat);
+    hMid.position.set(0, 0.11, 0);
+    helipadGroup.add(hLeft, hRight, hMid);
+    worldGroup.add(helipadGroup);
+
+    // --- Helper: Lantern / Torch ---
+    function addTorch(parent, x, y, z, intensity = 1.6, distance = 15) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.14, 1.5, 6), makeMat(0x5c3a21));
+      pole.position.set(x, y + 0.75, z);
+      parent.add(pole);
+      const flameMat = new THREE.MeshStandardMaterial({
+        color: 0xffb703,
+        emissive: 0xff6b00,
+        emissiveIntensity: 0.4,
+        roughness: 0.3
+      });
+      const flame = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), flameMat);
+      flame.position.set(x, y + 1.65, z);
+      parent.add(flame);
+      const pt = new THREE.PointLight(0xff9f1c, 0, distance, 1.8);
+      pt.position.set(x, y + 2.0, z);
+      parent.add(pt);
+      nightLights.push({ light: pt, flame, flameMat, baseIntensity: intensity });
+    }
+
+    // --- Selling Counter & Customer Zone ---
+    const sellGroup = new THREE.Group();
+    sellGroup.position.set(0, 0, 5.2);
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(4.2, 1.2, 1.4), makeMat(0x8b5a2b));
+    counter.position.y = 0.6;
+    counter.castShadow = true;
+    counter.receiveShadow = true;
+    sellGroup.add(counter);
+    const awning = new THREE.Mesh(new THREE.BoxGeometry(4.6, 0.25, 2.0), makeMat(0x16a34a));
+    awning.position.set(0, 3.0, 0);
+    awning.rotation.x = 0.12;
+    awning.castShadow = true;
+    sellGroup.add(awning);
+    [-1.9, 1.9].forEach((px) => {
+      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.0, 6), makeMat(0x5c3a21));
+      post.position.set(px, 1.5, -0.5);
+      sellGroup.add(post);
+    });
+    // Selling interaction ring
+    const sellRing = new THREE.Mesh(
+      new THREE.RingGeometry(1.7, 2.1, 24),
+      new THREE.MeshBasicMaterial({ color: 0x4ade80, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+    );
+    sellRing.rotation.x = -Math.PI / 2;
+    sellRing.position.set(0, 0.14, -1.8);
+    sellGroup.add(sellRing);
+    worldGroup.add(sellGroup);
+    colliders.push({ type: 'box', minX: -2.2, maxX: 2.2, minZ: 4.4, maxZ: 6.0, active: true, tag: 'sell_counter' });
+    addTorch(worldGroup, -2.4, 0, 4.6, 1.4, 14);
+    addTorch(worldGroup, 2.4, 0, 4.6, 1.4, 14);
+
+    // --- Helper: Build Shop Booth ---
+    function buildShop(id, title, x, z, roofColor, padOffsetZ) {
+      const g = new THREE.Group();
+      g.position.set(x, 0, z);
+      const body = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.6, 3.2), makeMat(0x7c5230));
+      body.position.y = 1.3;
+      body.castShadow = true;
+      body.receiveShadow = true;
+      g.add(body);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(3.4, 1.8, 4), makeMat(roofColor));
+      roof.position.y = 3.5;
+      roof.rotation.y = Math.PI / 4;
+      roof.castShadow = true;
+      g.add(roof);
+      const sign = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.7, 0.18), makeMat(0xfef3c7));
+      sign.position.set(0, 2.3, 1.65);
+      g.add(sign);
+      const padX = x;
+      const padZ = z + padOffsetZ;
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(1.3, 1.65, 20),
+        new THREE.MeshBasicMaterial({ color: roofColor, side: THREE.DoubleSide, transparent: true, opacity: 0.8 })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(0, 0.14, padOffsetZ);
+      g.add(ring);
+      worldGroup.add(g);
+      colliders.push({ type: 'box', minX: x - 2.3, maxX: x + 2.3, minZ: z - 1.8, maxZ: z + 1.8, active: true, tag: 'shop_' + id });
+      shopPads.push({ id, title, x: padX, z: padZ, r: 2.3, ring });
+      addTorch(worldGroup, x + 2.4, 0, z + 1.4, 1.2, 13);
+      return g;
+    }
+
+    buildShop('axe', 'Axe Shop', -9.5, -2.5, 0x0284c7, 3.2);
+    buildShop('upgrades', 'Player & Base Shop', 9.5, -2.5, 0x9333ea, 3.2);
+    buildShop('sword', 'Sword Shop', 13.5, 6.5, 0xdc2626, 3.2);
+    buildShop('pickaxe', 'Pickaxe Shop', -13.5, -13.5, 0xeab308, 3.2);
+
+    // --- 3D Torch-Lit Gold Cave Structure (Northwest) ---
+    const caveGroup = new THREE.Group();
+    const rockMat = makeMat(biome.rockColor, { roughness: 0.9 });
+    // Left, right, back cave walls
+    const caveParts = [
+      { x: -45, y: 4.5, z: -29, sx: 4, sy: 9, sz: 28 },  // West wall
+      { x: -31, y: 4.5, z: -42, sx: 30, sy: 9, sz: 4 },  // North back wall
+      { x: -16, y: 4.5, z: -33, sx: 4, sy: 9, sz: 18 },  // East cave wall
+      { x: -39, y: 4.5, z: -16, sx: 14, sy: 9, sz: 4 },  // South-west entrance pillar
+      { x: -21, y: 4.5, z: -16, sx: 10, sy: 9, sz: 4 }   // South-east entrance pillar
+    ];
+    caveParts.forEach((p) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(p.sx, p.sy, p.sz), rockMat);
+      m.position.set(p.x, p.y, p.z);
+      m.castShadow = true;
+      m.receiveShadow = true;
+      caveGroup.add(m);
+      colliders.push({
+        type: 'box',
+        minX: p.x - p.sx / 2,
+        maxX: p.x + p.sx / 2,
+        minZ: p.z - p.sz / 2,
+        maxZ: p.z + p.sz / 2,
+        active: true,
+        tag: 'cave_wall'
+      });
+    });
+    // Cave arch lintel (walkable underneath!)
+    const archTop = new THREE.Mesh(new THREE.BoxGeometry(10, 3.5, 4.5), rockMat);
+    archTop.position.set(-29, 7.2, -16);
+    archTop.castShadow = true;
+    caveGroup.add(archTop);
+    // Decorative low-poly boulders on top of cave
+    for (let i = 0; i < 8; i++) {
+      const b = new THREE.Mesh(new THREE.DodecahedronGeometry(2.2 + (i % 3) * 0.7, 0), rockMat);
+      b.position.set(-42 + i * 3.8, 9.2, -40 + (i % 2) * 3);
+      caveGroup.add(b);
+    }
+    worldGroup.add(caveGroup);
+
+    // Cave Torches (always dimly lit, brighter at night)
+    addTorch(worldGroup, -32.2, 0, -14.2, 2.2, 18);
+    addTorch(worldGroup, -25.8, 0, -14.2, 2.2, 18);
+    addTorch(worldGroup, -41.5, 0, -24, 2.0, 18);
+    addTorch(worldGroup, -20.5, 0, -24, 2.0, 18);
+    addTorch(worldGroup, -31, 0, -38, 2.4, 22);
+
+    // --- Zone Gates (Bear Zone & Gold Cave barriers) ---
+    const bearGateCollider = { type: 'box', minX: 15.5, maxX: 17.5, minZ: -10, maxZ: 38, active: true, tag: 'bear_gate' };
+    colliders.push(bearGateCollider);
+    const caveGateCollider = { type: 'box', minX: -32.5, maxX: -25.5, minZ: -17.5, maxZ: -14.5, active: true, tag: 'cave_gate' };
+    colliders.push(caveGateCollider);
+
+    function buildZoneGates() {
+      // Bear gate barrier posts
+      const barMat = makeMat(0xef4444);
+      const postMat = makeMat(0x78350f);
+      for (let z = -9; z <= 35; z += 6) {
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.28, 2.4, 6), postMat);
+        post.position.set(16.5, 1.2, z);
+        dynamicGroups.bearGate.add(post);
+      }
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.35, 46), barMat);
+      rail.position.set(16.5, 1.7, 13);
+      dynamicGroups.bearGate.add(rail);
+
+      // Cave gate wooden X barrier
+      const cBar1 = new THREE.Mesh(new THREE.BoxGeometry(7, 0.45, 0.45), barMat);
+      cBar1.position.set(-29, 1.8, -16);
+      cBar1.rotation.z = 0.22;
+      const cBar2 = new THREE.Mesh(new THREE.BoxGeometry(7, 0.45, 0.45), barMat);
+      cBar2.position.set(-29, 1.8, -16);
+      cBar2.rotation.z = -0.22;
+      dynamicGroups.caveGate.add(cBar1, cBar2);
+    }
+    buildZoneGates();
+
+    // --- Trees (Forest + Deep Bear Forest) ---
+    const treePositions = [
+      // Main Forest (West & South)
+      [-18, -5], [-23, -8], [-29, -4], [-36, -6], [-42, -2],
+      [-17, 3],  [-24, 2],  [-31, 5],  [-39, 4],  [-45, 8],
+      [-16, 12], [-22, 13], [-29, 15], [-36, 14], [-43, 18],
+      [-18, 22], [-25, 24], [-33, 25], [-41, 28], [-12, 19],
+      [-6, 17],  [2, 19],   [9, 18],   [-8, 28],  [1, 29],
+      [10, 27],  [-15, 31], [-28, 33],
+      // Deep Forest (Bear Zone - higher HP/yield!)
+      [22, -6], [28, -8], [36, -5], [43, -9],
+      [24, 4],  [34, 6],  [42, 3],  [26, 18],
+      [37, 17], [45, 22], [29, 30], [41, 31]
+    ];
+
+    treePositions.forEach(([tx, tz], idx) => {
+      const isDeep = tx > 16;
+      const treeGroup = new THREE.Group();
+      treeGroup.position.set(tx, 0, tz);
+
+      const scale = isDeep ? 1.22 : (0.9 + (idx % 4) * 0.1);
+      const trunk = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.32 * scale, 0.48 * scale, 2.2 * scale, 6),
+        makeMat(biome.trunkColor)
+      );
+      trunk.position.y = 1.1 * scale;
+      trunk.castShadow = true;
+      trunk.receiveShadow = true;
+      treeGroup.add(trunk);
+
+      const folColor = biome.treeFoliage[idx % biome.treeFoliage.length];
+      const folMat = makeMat(folColor);
+      const cone1 = new THREE.Mesh(new THREE.ConeGeometry(1.75 * scale, 2.8 * scale, 6), folMat);
+      cone1.position.y = 3.1 * scale;
+      cone1.castShadow = true;
+      treeGroup.add(cone1);
+
+      const cone2 = new THREE.Mesh(new THREE.ConeGeometry(1.25 * scale, 2.2 * scale, 6), folMat);
+      cone2.position.y = 4.6 * scale;
+      cone2.castShadow = true;
+      treeGroup.add(cone2);
+
+      worldGroup.add(treeGroup);
+
+      const col = { type: 'circle', x: tx, z: tz, r: 0.72 * scale, active: true, tag: 'tree' };
+      colliders.push(col);
+
+      trees.push({
+        id: idx,
+        x: tx,
+        z: tz,
+        isDeep,
+        mesh: treeGroup,
+        collider: col,
+        maxHp: isDeep ? 110 : 45,
+        hp: isDeep ? 110 : 45,
+        woodReward: isDeep ? 3 : 1,
+        alive: true,
+        respawnTimer: 0,
+        wobble: 0,
+        fallProgress: 0
+      });
+    });
+
+    // --- Gold Ore Veins (Inside Gold Cave) ---
+    const veinPositions = [
+      [-39, -22], [-34, -21], [-24, -21], [-21, -26],
+      [-39, -29], [-32, -28], [-25, -29], [-38, -35],
+      [-31, -35], [-23, -35], [-35, -38], [-27, -38]
+    ];
+
+    veinPositions.forEach(([gx, gz], idx) => {
+      const vg = new THREE.Group();
+      vg.position.set(gx, 0, gz);
+
+      const baseRock = new THREE.Mesh(new THREE.DodecahedronGeometry(1.25, 0), makeMat(0x475569));
+      baseRock.position.y = 0.8;
+      baseRock.scale.set(1.1, 0.85, 1.0);
+      baseRock.castShadow = true;
+      vg.add(baseRock);
+
+      const goldMat = new THREE.MeshStandardMaterial({
+        color: 0xfacc15,
+        emissive: 0xd97706,
+        emissiveIntensity: 0.55,
+        roughness: 0.25,
+        metalness: 0.85,
+        flatShading: true
+      });
+      for (let c = 0; c < 3; c++) {
+        const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), goldMat);
+        const angle = (c / 3) * Math.PI * 2 + idx;
+        crystal.position.set(Math.cos(angle) * 0.65, 1.15 + (c % 2) * 0.35, Math.sin(angle) * 0.65);
+        crystal.rotation.set(0.3, angle, 0.2);
+        vg.add(crystal);
+      }
+
+      worldGroup.add(vg);
+      const col = { type: 'circle', x: gx, z: gz, r: 1.2, active: true, tag: 'gold_vein' };
+      colliders.push(col);
+
+      goldVeins.push({
+        id: idx,
+        x: gx,
+        z: gz,
+        mesh: vg,
+        collider: col,
+        maxHp: 180,
+        hp: 180,
+        goldReward: 2,
+        alive: true,
+        respawnTimer: 0,
+        wobble: 0
+      });
+    });
+
+    // --- Dynamic Base Structure Builder ---
+    const baseCollider = { type: 'box', minX: -4.2, maxX: 4.2, minZ: -11.5, maxZ: -4.8, active: true, tag: 'base_building' };
+    colliders.push(baseCollider);
+
+    function rebuildBase(level) {
+      while (dynamicGroups.base.children.length > 0) {
+        const c = dynamicGroups.base.children[0];
+        dynamicGroups.base.remove(c);
+        disposeObject(c);
+      }
+      const g = dynamicGroups.base;
+      g.position.set(0, 0, -8.2);
+
+      if (level === 1) {
+        // Simple Tent
+        const tent = new THREE.Mesh(new THREE.ConeGeometry(3.2, 3.4, 4), makeMat(0xea580c));
+        tent.position.y = 1.7;
+        tent.rotation.y = Math.PI / 4;
+        tent.castShadow = true;
+        g.add(tent);
+        const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.7, 0.3), makeMat(0x292524));
+        door.position.set(0, 0.85, 2.0);
+        g.add(door);
+      } else if (level === 2) {
+        // Wooden Cabin
+        const walls = new THREE.Mesh(new THREE.BoxGeometry(6.0, 3.2, 4.6), makeMat(0x8b5a2b));
+        walls.position.y = 1.6;
+        walls.castShadow = true;
+        g.add(walls);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(4.8, 2.4, 4), makeMat(0x7c2d12));
+        roof.position.y = 4.4;
+        roof.rotation.y = Math.PI / 4;
+        roof.castShadow = true;
+        g.add(roof);
+        const win = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.0, 0.2), makeMat(0xfef08a, { emissive: 0xf59e0b, emissiveIntensity: 0.6 }));
+        win.position.set(-1.6, 1.8, 2.32);
+        g.add(win);
+      } else if (level === 3) {
+        // Timber Lodge
+        const walls = new THREE.Mesh(new THREE.BoxGeometry(7.2, 4.0, 5.4), makeMat(0x6b4423));
+        walls.position.y = 2.0;
+        walls.castShadow = true;
+        g.add(walls);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(5.6, 2.8, 4), makeMat(0x15803d));
+        roof.position.y = 5.4;
+        roof.rotation.y = Math.PI / 4;
+        roof.castShadow = true;
+        g.add(roof);
+        const chimney = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.6, 1.0), makeMat(0x64748b));
+        chimney.position.set(2.2, 5.4, -1.0);
+        g.add(chimney);
+      } else {
+        // Stone Fortress
+        const keep = new THREE.Mesh(new THREE.BoxGeometry(7.8, 5.2, 5.8), makeMat(0x64748b));
+        keep.position.y = 2.6;
+        keep.castShadow = true;
+        g.add(keep);
+        [[-3.8, -2.8], [3.8, -2.8], [-3.8, 2.8], [3.8, 2.8]].forEach(([tx, tz]) => {
+          const turret = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.15, 6.8, 8), makeMat(0x475569));
+          turret.position.set(tx, 3.4, tz);
+          turret.castShadow = true;
+          g.add(turret);
+          const cap = new THREE.Mesh(new THREE.ConeGeometry(1.3, 1.8, 8), makeMat(0x1d4ed8));
+          cap.position.set(tx, 7.6, tz);
+          g.add(cap);
+        });
+        const banner = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.2, 0.2), makeMat(0xfacc15));
+        banner.position.set(0, 3.4, 2.95);
+        g.add(banner);
+      }
+    }
+
+    // --- Dynamic Fence Builder (Leaves open gateways so player never gets stuck) ---
+    function rebuildFence(level) {
+      while (dynamicGroups.fence.children.length > 0) {
+        const c = dynamicGroups.fence.children[0];
+        dynamicGroups.fence.remove(c);
+        disposeObject(c);
+      }
+      if (level <= 0) return;
+      const color = level === 1 ? 0x8b5a2b : (level === 2 ? 0x64748b : 0x334155);
+      const height = level === 1 ? 1.3 : (level === 2 ? 1.8 : 2.3);
+      const mat = makeMat(color);
+      // 4 decorative defensive fence segments around back corners (never blocking walkways)
+      const segments = [
+        { x: -11, z: -11, w: 6, d: 0.45 },
+        { x: 11, z: -11, w: 6, d: 0.45 },
+        { x: 13.5, z: -8, w: 0.45, d: 6 },
+        { x: -13.5, z: -8, w: 0.45, d: 6 }
+      ];
+      segments.forEach((s) => {
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(s.w, height, s.d), mat);
+        wall.position.set(s.x, height / 2, s.z);
+        wall.castShadow = true;
+        dynamicGroups.fence.add(wall);
+      });
+    }
+
+    // --- Dynamic Watchtower Builder ---
+    const towerCollider = { type: 'circle', x: 7.8, z: -9.5, r: 1.7, active: false, tag: 'watchtower' };
+    colliders.push(towerCollider);
+
+    function rebuildTower(level) {
+      while (dynamicGroups.tower.children.length > 0) {
+        const c = dynamicGroups.tower.children[0];
+        dynamicGroups.tower.remove(c);
+        disposeObject(c);
+      }
+      towerCollider.active = level > 0;
+      if (level <= 0) return;
+      const g = dynamicGroups.tower;
+      g.position.set(7.8, 0, -9.5);
+      const baseColor = level === 1 ? 0x8b5a2b : (level === 2 ? 0x64748b : 0x1e293b);
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.5, 5.2 + level * 0.6, 6), makeMat(baseColor));
+      body.position.y = (5.2 + level * 0.6) / 2;
+      body.castShadow = true;
+      g.add(body);
+      const top = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.5, 2.6), makeMat(0x475569));
+      top.position.y = 5.4 + level * 0.6;
+      g.add(top);
+      const turretColor = level === 1 ? 0xf59e0b : (level === 2 ? 0x38bdf8 : 0xf43f5e);
+      const crystal = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.75, 0),
+        makeMat(turretColor, { emissive: turretColor, emissiveIntensity: 0.6 })
+      );
+      crystal.position.y = 6.5 + level * 0.6;
+      crystal.name = 'turretHead';
+      g.add(crystal);
+    }
+
+    // --- Minecart Track Visual ---
+    function rebuildMineTrack(minerLevel) {
+      while (dynamicGroups.mineTrack.children.length > 0) {
+        const c = dynamicGroups.mineTrack.children[0];
+        dynamicGroups.mineTrack.remove(c);
+        disposeObject(c);
+      }
+      if (minerLevel <= 0) return;
+      const railMat = makeMat(0x94a3b8, { metalness: 0.7 });
+      const tieMat = makeMat(0x5c3a21);
+      // Track from cave (-29, -24) toward base (-6, -6)
+      const steps = 20;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const x = -29 + t * 23;
+        const z = -24 + t * 18;
+        const tie = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.1, 0.3), tieMat);
+        tie.position.set(x, 0.06, z);
+        tie.rotation.y = Math.atan2(23, 18);
+        dynamicGroups.mineTrack.add(tie);
+      }
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, 29.5), railMat);
+      rail.position.set(-17.5, 0.12, -15);
+      rail.rotation.y = Math.atan2(23, 18);
+      dynamicGroups.mineTrack.add(rail);
+    }
+
+    // --- Unlock Zone Visuals ---
+    function updateZoneGates(bearUnlocked, caveUnlocked) {
+      dynamicGroups.bearGate.visible = !bearUnlocked;
+      bearGateCollider.active = !bearUnlocked;
+      dynamicGroups.caveGate.visible = !caveUnlocked;
+      caveGateCollider.active = !caveUnlocked;
+    }
+
+    // --- Reliable Collision Resolution (Zero Clipping / Zero Getting Stuck) ---
+    function resolveCollisions(pos, radius) {
+      const bounds = window.GAME_CONFIG.WORLD_BOUNDS;
+      for (let iter = 0; iter < 3; iter++) {
+        for (let i = 0; i < colliders.length; i++) {
+          const c = colliders[i];
+          if (!c.active) continue;
+          if (c.type === 'circle') {
+            const dx = pos.x - c.x;
+            const dz = pos.z - c.z;
+            const minDist = radius + c.r;
+            const distSq = dx * dx + dz * dz;
+            if (distSq < minDist * minDist) {
+              const dist = Math.sqrt(distSq) || 0.001;
+              const overlap = minDist - dist;
+              pos.x += (dx / dist) * overlap;
+              pos.z += (dz / dist) * overlap;
+            }
+          } else if (c.type === 'box') {
+            const closestX = Math.max(c.minX, Math.min(pos.x, c.maxX));
+            const closestZ = Math.max(c.minZ, Math.min(pos.z, c.maxZ));
+            const dx = pos.x - closestX;
+            const dz = pos.z - closestZ;
+            const distSq = dx * dx + dz * dz;
+            if (distSq < radius * radius) {
+              if (distSq < 0.0001) {
+                // Center is inside box; push out along shortest axis
+                const penLeft = Math.abs(pos.x - c.minX);
+                const penRight = Math.abs(c.maxX - pos.x);
+                const penTop = Math.abs(pos.z - c.minZ);
+                const penBot = Math.abs(c.maxZ - pos.z);
+                const minPen = Math.min(penLeft, penRight, penTop, penBot);
+                if (minPen === penLeft) pos.x = c.minX - radius;
+                else if (minPen === penRight) pos.x = c.maxX + radius;
+                else if (minPen === penTop) pos.z = c.minZ - radius;
+                else pos.z = c.maxZ + radius;
+              } else {
+                const dist = Math.sqrt(distSq);
+                const overlap = radius - dist;
+                pos.x += (dx / dist) * overlap;
+                pos.z += (dz / dist) * overlap;
+              }
+            }
+          }
+        }
+        pos.x = Math.max(bounds.minX + radius, Math.min(bounds.maxX - radius, pos.x));
+        pos.z = Math.max(bounds.minZ + radius, Math.min(bounds.maxZ - radius, pos.z));
+      }
+    }
+
+    function destroy() {
+      scene.remove(worldGroup);
+      disposeObject(worldGroup);
+    }
+
+    return {
+      worldGroup,
+      trees,
+      goldVeins,
+      shopPads,
+      nightLights,
+      colliders,
+      rebuildBase,
+      rebuildFence,
+      rebuildTower,
+      rebuildMineTrack,
+      updateZoneGates,
+      resolveCollisions,
+      destroy
+    };
+  }
+
+  return { createWorld, disposeObject, makeMat };
+})();
+
+</script>
+  <script>
+/* ==========================================================================
+   Timber Tycoon 3D — Player, 3D Tools, Customer NPC, Tractor, Bears,
+   Auto-Units, Investor Helicopter, Drops & Particle Effects
+   ========================================================================== */
+
+window.EntityFactory = (function () {
+  const makeMat = (c, o) => window.WorldBuilder.makeMat(c, o);
+
+  // --- Low-Poly 3D Tool Meshes (Visually updates per tier!) ---
+  function createToolMesh(kind, tierCfg) {
+    const g = new THREE.Group();
+    const s = tierCfg.scale || 1.0;
+
+    if (kind === 'axe') {
+      const handle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.07, 1.35 * s, 6),
+        makeMat(tierCfg.handleColor || 0x6b4423)
+      );
+      handle.position.y = 0.55 * s;
+      g.add(handle);
+      const blade = new THREE.Mesh(
+        new THREE.BoxGeometry(0.52 * s, 0.38 * s, 0.12),
+        makeMat(tierCfg.bladeColor, {
+          emissive: tierCfg.emissive || 0x000000,
+          emissiveIntensity: tierCfg.emissive ? 0.75 : 0,
+          metalness: tierCfg.tier >= 4 ? 0.75 : 0.2
+        })
+      );
+      blade.position.set(0.22 * s, 1.08 * s, 0);
+      g.add(blade);
+    } else if (kind === 'sword') {
+      const hilt = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.06, 0.42, 6),
+        makeMat(tierCfg.hiltColor || 0x5c3a21)
+      );
+      hilt.position.y = 0.2;
+      g.add(hilt);
+      const guard = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5, 0.1, 0.14),
+        makeMat(tierCfg.hiltColor || 0xb45309)
+      );
+      guard.position.y = 0.42;
+      g.add(guard);
+      const blade = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16 * s, 1.25 * s, 0.06),
+        makeMat(tierCfg.bladeColor, {
+          emissive: tierCfg.emissive || 0x000000,
+          emissiveIntensity: tierCfg.emissive ? 0.85 : 0,
+          metalness: 0.7
+        })
+      );
+      blade.position.y = 0.45 + 0.62 * s;
+      g.add(blade);
+    } else if (kind === 'pickaxe') {
+      const handle = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.06, 0.06, 1.35 * s, 6),
+        makeMat(tierCfg.handleColor || 0x6b4423)
+      );
+      handle.position.y = 0.55 * s;
+      g.add(handle);
+      const head = new THREE.Mesh(
+        new THREE.BoxGeometry(0.95 * s, 0.18 * s, 0.16),
+        makeMat(tierCfg.headColor, {
+          emissive: tierCfg.emissive || 0x000000,
+          emissiveIntensity: tierCfg.emissive ? 0.8 : 0,
+          metalness: 0.75
+        })
+      );
+      head.position.y = 1.15 * s;
+      g.add(head);
+    }
+    return g;
+  }
+
+  // --- Player Character ---
+  function createPlayer(scene, biome) {
+    const root = new THREE.Group();
+    root.position.set(0, 0, 1.2);
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.05, 0.55), makeMat(biome.skinShirt));
+    body.position.y = 1.18;
+    body.castShadow = true;
+    root.add(body);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.65), makeMat(0xfcd5b5));
+    head.position.y = 2.05;
+    head.castShadow = true;
+    root.add(head);
+
+    const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.55, 0.3, 6), makeMat(biome.skinHat));
+    hat.position.y = 2.45;
+    root.add(hat);
+
+    const backpack = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.75, 0.35), makeMat(0x78350f));
+    backpack.position.set(0, 1.25, -0.42);
+    root.add(backpack);
+
+    const legMat = makeMat(0x1e3a8a);
+    const leftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.7, 0.32), legMat);
+    leftLeg.position.set(-0.22, 0.35, 0);
+    const rightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.7, 0.32), legMat);
+    rightLeg.position.set(0.22, 0.35, 0);
+    root.add(leftLeg, rightLeg);
+
+    const armPivot = new THREE.Group();
+    armPivot.position.set(0.56, 1.5, 0);
+    const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.72, 0.26), makeMat(biome.skinShirt));
+    rightArm.position.y = -0.25;
+    armPivot.add(rightArm);
+
+    const toolHolder = new THREE.Group();
+    toolHolder.position.set(0, -0.55, 0.25);
+    toolHolder.rotation.x = Math.PI / 2.6;
+    armPivot.add(toolHolder);
+    root.add(armPivot);
+
+    const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.72, 0.26), makeMat(biome.skinShirt));
+    leftArm.position.set(-0.56, 1.25, 0);
+    root.add(leftArm);
+
+    scene.add(root);
+
+    let currentToolKey = '';
+
+    function equipTool(kind, tierCfg) {
+      const key = kind + '_' + tierCfg.tier;
+      if (key === currentToolKey) return;
+      currentToolKey = key;
+      while (toolHolder.children.length > 0) {
+        const c = toolHolder.children[0];
+        toolHolder.remove(c);
+        window.WorldBuilder.disposeObject(c);
+      }
+      toolHolder.add(createToolMesh(kind, tierCfg));
+    }
+
+    function updateSkin(newBiome) {
+      body.material.color.setHex(newBiome.skinShirt);
+      rightArm.material.color.setHex(newBiome.skinShirt);
+      leftArm.material.color.setHex(newBiome.skinShirt);
+      hat.material.color.setHex(newBiome.skinHat);
+    }
+
+    return {
+      root,
+      leftLeg,
+      rightLeg,
+      leftArm,
+      armPivot,
+      equipTool,
+      updateSkin,
+      swingTimer: 0,
+      walkPhase: 0,
+      radius: 0.75
+    };
+  }
+
+  // --- Customer NPC ---
+  function createCustomer(scene, order) {
+    const root = new THREE.Group();
+    const shirtColors = [0x2563eb, 0x059669, 0xd97706, 0x7c3aed, 0xdb2777];
+    const shirt = shirtColors[Math.floor(Math.random() * shirtColors.length)];
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.0, 0.5), makeMat(shirt));
+    body.position.y = 1.15;
+    body.castShadow = true;
+    root.add(body);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), makeMat(0xfde68a));
+    head.position.y = 1.98;
+    root.add(head);
+
+    const legs = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 0.42), makeMat(0x334155));
+    legs.position.y = 0.33;
+    root.add(legs);
+
+    // Spawn south of counter and walk to counter
+    root.position.set((Math.random() - 0.5) * 8, 0, 17);
+    scene.add(root);
+
+    return {
+      root,
+      order, // { resource: 'wood'|'meat'|'gold', required: N, delivered: 0 }
+      state: 'arriving', // 'arriving' | 'waiting' | 'leaving'
+      targetX: 0,
+      targetZ: 6.7,
+      speed: 5.5
+    };
+  }
+
+  // --- Logging Tractor ---
+  function createTractor(scene) {
+    const root = new THREE.Group();
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.0, 3.0), makeMat(0xeab308));
+    chassis.position.y = 0.95;
+    chassis.castShadow = true;
+    root.add(chassis);
+
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.2, 1.3), makeMat(0x1e293b));
+    cab.position.set(0, 1.95, -0.45);
+    cab.castShadow = true;
+    root.add(cab);
+
+    const saw = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.16, 10), makeMat(0xe2e8f0, { metalness: 0.8 }));
+    saw.position.set(0, 0.75, 1.75);
+    root.add(saw);
+
+    const wheelMat = makeMat(0x111827);
+    [[-1.1, 0.55, 1.0], [1.1, 0.55, 1.0], [-1.15, 0.7, -1.0], [1.15, 0.7, -1.0]].forEach(([wx, wy, wz], idx) => {
+      const r = idx >= 2 ? 0.7 : 0.52;
+      const w = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.42, 10), wheelMat);
+      w.rotation.z = Math.PI / 2;
+      w.position.set(wx, wy, wz);
+      root.add(w);
+    });
+
+    root.position.set(-8, 0, 7);
+    root.visible = false;
+    scene.add(root);
+
+    return {
+      root,
+      saw,
+      state: 'seeking', // 'seeking' | 'chopping' | 'returning'
+      targetTree: null,
+      cargo: 0,
+      chopTimer: 0
+    };
+  }
+
+  // --- Bear Enemy ---
+  function createBear(scene, x, z, isNight) {
+    const root = new THREE.Group();
+    const fur = makeMat(isNight ? 0x3b1f14 : 0x5c3317);
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.45, 1.15, 2.2), fur);
+    torso.position.y = 1.05;
+    torso.castShadow = true;
+    root.add(torso);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.85, 0.95), fur);
+    head.position.set(0, 1.3, 1.35);
+    root.add(head);
+
+    const snout = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.35, 0.42), makeMat(0x8b5a2b));
+    snout.position.set(0, 1.12, 1.9);
+    root.add(snout);
+
+    const eyeMat = makeMat(isNight ? 0xef4444 : 0x111827, {
+      emissive: isNight ? 0xdc2626 : 0x000000,
+      emissiveIntensity: isNight ? 1.0 : 0
+    });
+    const leftEye = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), eyeMat);
+    leftEye.position.set(-0.24, 1.48, 1.8);
+    const rightEye = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.14), eyeMat);
+    rightEye.position.set(0.24, 1.48, 1.8);
+    root.add(leftEye, rightEye);
+
+    [[-0.48, 0.35, 0.72], [0.48, 0.35, 0.72], [-0.48, 0.35, -0.72], [0.48, 0.35, -0.72]].forEach(([lx, ly, lz]) => {
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.7, 0.42), fur);
+      leg.position.set(lx, ly, lz);
+      root.add(leg);
+    });
+
+    root.position.set(x, 0, z);
+    scene.add(root);
+
+    return {
+      root,
+      hp: isNight ? 160 : 120,
+      maxHp: isNight ? 160 : 120,
+      speed: isNight ? 5.6 : 3.9,
+      attackCooldown: 0,
+      hitFlash: 0,
+      raiding: false,
+      wanderAngle: Math.random() * Math.PI * 2,
+      wanderTimer: 1 + Math.random() * 2
+    };
+  }
+
+  // --- Auto-Hunter NPC ---
+  function createAutoHunter(scene) {
+    const root = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.0, 0.5), makeMat(0x166534));
+    body.position.y = 1.1;
+    body.castShadow = true;
+    root.add(body);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.58, 0.58), makeMat(0xfcd5b5));
+    head.position.y = 1.9;
+    root.add(head);
+    const cape = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.85, 0.15), makeMat(0x14532d));
+    cape.position.set(0, 1.1, -0.32);
+    root.add(cape);
+    root.position.set(18, 0, 6);
+    root.visible = false;
+    scene.add(root);
+    return { root, attackTimer: 0 };
+  }
+
+  // --- Auto-Miner Minecart ---
+  function createMinecart(scene) {
+    const root = new THREE.Group();
+    const cart = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.8, 1.7), makeMat(0x475569));
+    cart.position.y = 0.65;
+    cart.castShadow = true;
+    root.add(cart);
+    const goldPile = new THREE.Mesh(
+      new THREE.DodecahedronGeometry(0.55, 0),
+      makeMat(0xfacc15, { emissive: 0xd97706, emissiveIntensity: 0.5 })
+    );
+    goldPile.position.y = 1.1;
+    root.add(goldPile);
+    root.position.set(-29, 0, -24);
+    root.visible = false;
+    scene.add(root);
+    return { root, goldPile, progress: 0, dir: 1, carryTimer: 0 };
+  }
+
+  // --- Sales Manager NPC ---
+  function createSalesManager(scene) {
+    const root = new THREE.Group();
+    const suit = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.0, 0.5), makeMat(0x0f172a));
+    suit.position.y = 1.1;
+    suit.castShadow = true;
+    root.add(suit);
+    const tie = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.55, 0.1), makeMat(0xef4444));
+    tie.position.set(0, 1.15, 0.25);
+    root.add(tie);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.58, 0.58), makeMat(0xfde68a));
+    head.position.y = 1.92;
+    root.add(head);
+    root.position.set(1.4, 0, 4.0);
+    root.visible = false;
+    scene.add(root);
+    return { root, sellTimer: 0 };
+  }
+
+  // --- Investor Helicopter & NPC ---
+  function createInvestorHelicopter(scene) {
+    const root = new THREE.Group();
+    const fuselage = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.8, 4.6), makeMat(0x0f172a, { metalness: 0.6 }));
+    fuselage.position.y = 1.5;
+    fuselage.castShadow = true;
+    root.add(fuselage);
+
+    const stripe = new THREE.Mesh(new THREE.BoxGeometry(2.68, 0.32, 4.68), makeMat(0xfacc15, { emissive: 0xca8a04, emissiveIntensity: 0.4 }));
+    stripe.position.y = 1.4;
+    root.add(stripe);
+
+    const glass = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 1.4), makeMat(0x38bdf8, { metalness: 0.9, roughness: 0.1 }));
+    glass.position.set(0, 1.75, 1.75);
+    root.add(glass);
+
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.65, 3.8), makeMat(0x1e293b));
+    tail.position.set(0, 1.6, -3.8);
+    root.add(tail);
+
+    const rotor = new THREE.Group();
+    rotor.position.set(0, 2.7, 0);
+    const blade1 = new THREE.Mesh(new THREE.BoxGeometry(7.2, 0.08, 0.35), makeMat(0xe2e8f0));
+    const blade2 = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.08, 7.2), makeMat(0xe2e8f0));
+    rotor.add(blade1, blade2);
+    root.add(rotor);
+
+    // Investor NPC standing beside helicopter once landed
+    const npc = new THREE.Group();
+    const npcBody = new THREE.Mesh(new THREE.BoxGeometry(0.85, 1.1, 0.55), makeMat(0x111827));
+    npcBody.position.y = 1.15;
+    const npcHead = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), makeMat(0xfcd5b5));
+    npcHead.position.y = 2.02;
+    const topHat = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 0.65, 8), makeMat(0xfacc15));
+    topHat.position.y = 2.55;
+    npc.add(npcBody, npcHead, topHat);
+    npc.position.set(-3.2, 0, 1.5);
+    npc.visible = false;
+    root.add(npc);
+
+    root.position.set(10.5, 26, -17.5);
+    root.visible = false;
+    scene.add(root);
+
+    return {
+      root,
+      rotor,
+      npc,
+      active: false,
+      landed: false,
+      targetY: 0.25
+    };
+  }
+
+  // --- Resource Drop Pickup (Wood Log / Meat / Gold Nugget) ---
+  function createDrop(scene, type, x, z, amount) {
+    let mesh;
+    if (type === 'wood') {
+      mesh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.85, 6), makeMat(0x8b5a2b));
+      mesh.rotation.z = Math.PI / 2;
+    } else if (type === 'meat') {
+      mesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.38, 0.45), makeMat(0xef4444));
+    } else {
+      mesh = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.38, 0),
+        makeMat(0xfacc15, { emissive: 0xd97706, emissiveIntensity: 0.7, metalness: 0.8 })
+      );
+    }
+    mesh.position.set(x, 0.45, z);
+    scene.add(mesh);
+    return {
+      mesh,
+      type,
+      amount,
+      age: 0,
+      vx: (Math.random() - 0.5) * 4.5,
+      vy: 4.5 + Math.random() * 2,
+      vz: (Math.random() - 0.5) * 4.5
+    };
+  }
+
+  // --- Particle Burst ---
+  function spawnParticles(scene, list, x, y, z, color, count = 6) {
+    for (let i = 0; i < count; i++) {
+      const m = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 0.22, 0.22),
+        makeMat(color, { emissive: color, emissiveIntensity: 0.25 })
+      );
+      m.position.set(x, y, z);
+      scene.add(m);
+      list.push({
+        mesh: m,
+        vx: (Math.random() - 0.5) * 7,
+        vy: 3.5 + Math.random() * 4,
+        vz: (Math.random() - 0.5) * 7,
+        life: 0.45 + Math.random() * 0.25,
+        maxLife: 0.7
+      });
+    }
+  }
+
+  // --- Turret Projectile ---
+  function createProjectile(scene, startPos, targetBear, damage, color) {
+    const mesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 6, 6),
+      makeMat(color, { emissive: color, emissiveIntensity: 0.9 })
+    );
+    mesh.position.copy(startPos);
+    scene.add(mesh);
+    return { mesh, target: targetBear, damage, speed: 28, life: 2.0 };
+  }
+
+  return {
+    createPlayer,
+    createCustomer,
+    createTractor,
+    createBear,
+    createAutoHunter,
+    createMinecart,
+    createSalesManager,
+    createInvestorHelicopter,
+    createDrop,
+    spawnParticles,
+    createProjectile
+  };
+})();
+
+</script>
+  <script>
+/* ==========================================================================
+   Timber Tycoon 3D — UI Manager, Multi-Touch Joystick, Shops & Admin Panel
+   ========================================================================== */
+
+window.UIManager = (function () {
+  const CFG = window.GAME_CONFIG;
+  let gameApi = null;
+  let activeShopTab = 'axe';
+  let pinBuffer = '';
+  let resetConfirmArmed = false;
+
+  // Multi-touch joystick state
+  const joyState = {
+    active: false,
+    touchId: null,
+    originX: 0,
+    originY: 0,
+    dx: 0,
+    dy: 0,
+    maxRadius: 42
+  };
+
+  // Long-press on cash counter for Admin Panel
+  let cashPressTimer = null;
+
+  function el(id) {
+    return document.getElementById(id);
+  }
+
+  function showToast(msg) {
+    const c = el('toast-container');
+    if (!c) return;
+    const div = document.createElement('div');
+    div.className = 'toast';
+    div.textContent = msg;
+    c.appendChild(div);
+    setTimeout(() => {
+      div.style.opacity = '0';
+      div.style.transition = 'opacity 0.25s';
+      setTimeout(() => div.remove(), 260);
+    }, 2200);
+  }
+
+  function spawnFloatingText(screenX, screenY, text, color) {
+    const layer = el('world-overlays');
+    if (!layer) return;
+    const node = document.createElement('div');
+    node.className = 'float-text';
+    node.textContent = text;
+    node.style.color = color || '#facc15';
+    node.style.left = screenX + 'px';
+    node.style.top = screenY + 'px';
+    layer.appendChild(node);
+
+    let y = screenY;
+    let alpha = 1;
+    function anim() {
+      y -= 1.1;
+      alpha -= 0.025;
+      node.style.top = y + 'px';
+      node.style.opacity = Math.max(0, alpha).toFixed(2);
+      if (alpha > 0) {
+        requestAnimationFrame(anim);
+      } else {
+        node.remove();
+      }
+    }
+    requestAnimationFrame(anim);
+  }
+
+  function updateCustomerBubble(visible, screenX, screenY, text) {
+    const b = el('customer-bubble');
+    if (!b) return;
+    if (!visible) {
+      b.style.display = 'none';
+      return;
+    }
+    b.style.display = 'block';
+    b.style.left = screenX + 'px';
+    b.style.top = screenY + 'px';
+    b.textContent = text;
+  }
+
+  function openModal(id) {
+    closeAllModals();
+    const m = el(id);
+    if (m) m.classList.add('open');
+  }
+
+  function closeAllModals() {
+    document.querySelectorAll('.modal-backdrop').forEach((m) => m.classList.remove('open'));
+    resetConfirmArmed = false;
+  }
+
+  function openShop(tab) {
+    activeShopTab = tab || activeShopTab;
+    renderShop();
+    openModal('modal-shop');
+  }
+
+  function renderShop() {
+    if (!gameApi) return;
+    const st = gameApi.getState();
+    const tabs = [
+      { id: 'axe', label: '🪓 Axes' },
+      { id: 'sword', label: '⚔️ Swords' },
+      { id: 'pickaxe', label: '⛏️ Pickaxes' },
+      { id: 'player', label: '🎒 Upgrades' },
+      { id: 'base', label: '🏰 Base & Defense' },
+      { id: 'auto', label: '🚜 Automation' }
+    ];
+
+    const tabBar = el('shop-tabs');
+    tabBar.innerHTML = '';
+    tabs.forEach((t) => {
+      const btn = document.createElement('button');
+      btn.className = 'tab-btn' + (t.id === activeShopTab ? ' active' : '');
+      btn.textContent = t.label;
+      btn.addEventListener('click', () => {
+        activeShopTab = t.id;
+        renderShop();
+      });
+      tabBar.appendChild(btn);
+    });
+
+    const body = el('shop-body');
+    body.innerHTML = '';
+    const grid = document.createElement('div');
+    grid.className = 'shop-grid';
+
+    if (activeShopTab === 'axe') {
+      CFG.AXES.forEach((axe) => {
+        const owned = st.axeTier >= axe.tier;
+        const canBuy = !owned && st.axeTier === axe.tier - 1 && st.cash >= axe.cost;
+        const locked = !owned && st.axeTier < axe.tier - 1;
+        grid.appendChild(makeShopCard(
+          `T${axe.tier} ${axe.name}`,
+          `DMG: ${axe.damage} • Yield: +${axe.yield} Wood/hit`,
+          owned ? 'OWNED' : CFG.formatMoney(axe.cost),
+          owned,
+          locked,
+          canBuy,
+          () => gameApi.buyTool('axe', axe.tier)
+        ));
+      });
+    } else if (activeShopTab === 'sword') {
+      if (!st.bearUnlocked) {
+        const notice = document.createElement('p');
+        notice.style.color = '#fca5a5';
+        notice.style.fontSize = '13px';
+        notice.textContent = `🔒 Unlocks when Net Worth reaches ${CFG.formatMoney(CFG.UNLOCK_MILESTONES.bearZoneNetWorth)} (Bear Zone).`;
+        body.appendChild(notice);
+      }
+      CFG.SWORDS.slice(1).forEach((sw) => {
+        const owned = st.swordTier >= sw.tier;
+        const locked = !st.bearUnlocked || (!owned && st.swordTier < sw.tier - 1);
+        const canBuy = !owned && !locked && st.cash >= sw.cost;
+        grid.appendChild(makeShopCard(
+          `T${sw.tier} ${sw.name}`,
+          `DMG: ${sw.damage} • Meat Yield: +${sw.yield}`,
+          owned ? 'OWNED' : CFG.formatMoney(sw.cost),
+          owned,
+          locked,
+          canBuy,
+          () => gameApi.buyTool('sword', sw.tier)
+        ));
+      });
+    } else if (activeShopTab === 'pickaxe') {
+      if (!st.caveUnlocked) {
+        const notice = document.createElement('p');
+        notice.style.color = '#fde047';
+        notice.style.fontSize = '13px';
+        notice.textContent = `🔒 Unlocks with Stone Fortress or ${CFG.formatMoney(CFG.UNLOCK_MILESTONES.goldCaveNetWorth)} Net Worth (Gold Cave).`;
+        body.appendChild(notice);
+      }
+      CFG.PICKAXES.slice(1).forEach((pk) => {
+        const owned = st.pickaxeTier >= pk.tier;
+        const locked = !st.caveUnlocked || (!owned && st.pickaxeTier < pk.tier - 1);
+        const canBuy = !owned && !locked && st.cash >= pk.cost;
+        grid.appendChild(makeShopCard(
+          `T${pk.tier} ${pk.name}`,
+          `DMG: ${pk.damage} • Gold Yield: +${pk.yield}`,
+          owned ? 'OWNED' : CFG.formatMoney(pk.cost),
+          owned,
+          locked,
+          canBuy,
+          () => gameApi.buyTool('pickaxe', pk.tier)
+        ));
+      });
+    } else if (activeShopTab === 'player') {
+      ['backpack', 'speed', 'magnet'].forEach((key) => {
+        const u = CFG.PLAYER_UPGRADES[key];
+        const lv = st.upgrades[key];
+        const isMax = lv >= u.maxLevel;
+        const cost = Math.floor(u.baseCost * Math.pow(u.costMult, lv));
+        const curVal = u.valueAt(lv);
+        const nextVal = isMax ? curVal : u.valueAt(lv + 1);
+        const unit = key === 'backpack' ? ' cap' : (key === 'speed' ? ' spd' : 'm pull');
+        grid.appendChild(makeShopCard(
+          `${u.icon} ${u.name} (Lv ${lv}/${u.maxLevel})`,
+          `${u.desc} • Now: ${curVal}${unit}${isMax ? '' : ' → ' + nextVal + unit}`,
+          isMax ? 'MAXED' : CFG.formatMoney(cost),
+          isMax,
+          false,
+          !isMax && st.cash >= cost,
+          () => gameApi.buyPlayerUpgrade(key)
+        ));
+      });
+    } else if (activeShopTab === 'base') {
+      // Base Tiers
+      const nextBase = CFG.BASE_TIERS.find((b) => b.level === st.baseLevel + 1);
+      const curBase = CFG.BASE_TIERS.find((b) => b.level === st.baseLevel);
+      grid.appendChild(makeShopCard(
+        `🏰 Base: ${curBase.name} (Lv ${st.baseLevel}/4)`,
+        nextBase ? `Next: ${nextBase.name} — ${nextBase.desc}` : 'Max Fortress Built!',
+        nextBase ? CFG.formatMoney(nextBase.cost) : 'MAXED',
+        !nextBase,
+        false,
+        !!nextBase && st.cash >= nextBase.cost,
+        () => gameApi.buyBaseUpgrade()
+      ));
+
+      // Fence
+      const nextFence = CFG.DEFENSES.fence[st.fenceLevel + 1];
+      const curFence = CFG.DEFENSES.fence[st.fenceLevel];
+      grid.appendChild(makeShopCard(
+        `🚧 ${curFence.name} (Lv ${st.fenceLevel}/3)`,
+        nextFence ? `Next: ${nextFence.name} — ${nextFence.desc}` : 'Maximum Perimeter Walls!',
+        nextFence ? CFG.formatMoney(nextFence.cost) : 'MAXED',
+        !nextFence,
+        false,
+        !!nextFence && st.cash >= nextFence.cost,
+        () => gameApi.buyDefense('fence')
+      ));
+
+      // Watchtower
+      const nextTower = CFG.DEFENSES.tower[st.towerLevel + 1];
+      const curTower = CFG.DEFENSES.tower[st.towerLevel];
+      grid.appendChild(makeShopCard(
+        `🗼 ${curTower.name} (Lv ${st.towerLevel}/3)`,
+        nextTower ? `Next: ${nextTower.name} — ${nextTower.desc}` : 'Auto-Turret MK3 Active (+Auto Meat Collect)!',
+        nextTower ? CFG.formatMoney(nextTower.cost) : 'MAXED',
+        !nextTower,
+        false,
+        !!nextTower && st.cash >= nextTower.cost,
+        () => gameApi.buyDefense('tower')
+      ));
+    } else if (activeShopTab === 'auto') {
+      ['tractor', 'hunter', 'miner', 'salesManager'].forEach((key) => {
+        const a = CFG.AUTOMATION[key];
+        const lv = st.automation[key];
+        const isMax = lv >= a.maxLevel;
+        const cost = isMax ? 0 : a.costs[lv + 1];
+        const locked = (key === 'hunter' && !st.bearUnlocked) || (key === 'miner' && !st.caveUnlocked);
+        grid.appendChild(makeShopCard(
+          `${a.icon} ${a.name} (Lv ${lv}/${a.maxLevel})`,
+          locked ? '🔒 Unlock required zone first' : a.descAt(lv),
+          isMax ? 'MAXED' : CFG.formatMoney(cost),
+          isMax,
+          locked,
+          !isMax && !locked && st.cash >= cost,
+          () => gameApi.buyAutomation(key)
+        ));
+      });
+    }
+
+    body.appendChild(grid);
+  }
+
+  function makeShopCard(title, desc, btnLabel, owned, locked, canBuy, onClick) {
+    const card = document.createElement('div');
+    card.className = 'shop-item' + (owned ? ' owned' : '') + (locked ? ' locked' : '');
+    const info = document.createElement('div');
+    info.className = 'item-info';
+    const h4 = document.createElement('h4');
+    h4.textContent = title;
+    const p = document.createElement('p');
+    p.textContent = desc;
+    info.appendChild(h4);
+    info.appendChild(p);
+
+    const btn = document.createElement('button');
+    btn.className = 'buy-btn';
+    btn.textContent = btnLabel;
+    btn.disabled = owned || locked || !canBuy;
+    btn.addEventListener('click', () => {
+      onClick();
+      renderShop();
+    });
+
+    card.appendChild(info);
+    card.appendChild(btn);
+    return card;
+  }
+
+  function openInvestorModal() {
+    if (!gameApi) return;
+    const st = gameApi.getState();
+    const target = CFG.getInvestorTarget(st.rebirths);
+    const nextBiome = CFG.getBiome(st.rebirths + 1);
+    const canRebirth = st.cash >= target || gameApi.isInvestorLanded();
+
+    el('investor-target-text').textContent = CFG.formatMoney(target);
+    el('investor-cash-text').textContent = CFG.formatMoney(st.cash);
+    el('investor-next-biome').textContent = nextBiome.name;
+    el('investor-next-mult').textContent = `x${nextBiome.mult} Permanent Income`;
+    el('investor-start-cash').textContent = CFG.formatMoney(nextBiome.startCash);
+    el('investor-skin').textContent = nextBiome.skinName;
+
+    const btn = el('btn-accept-rebirth');
+    btn.disabled = !canRebirth;
+    btn.textContent = canRebirth ? 'Accept Buyout & Rebirth!' : `Need ${CFG.formatMoney(Math.max(0, target - st.cash))} More`;
+    openModal('modal-investor');
+  }
+
+  function openOfflineModal(secondsAway, earned) {
+    const mins = Math.floor(secondsAway / 60);
+    const hrs = Math.floor(mins / 60);
+    const remMins = mins % 60;
+    const timeStr = hrs > 0 ? `${hrs}h ${remMins}m` : `${Math.max(1, remMins)}m`;
+    el('offline-time-text').textContent = timeStr;
+    el('offline-earned-text').textContent = CFG.formatMoney(earned);
+    openModal('modal-offline');
+  }
+
+  function openPinModal() {
+    pinBuffer = '';
+    el('pin-display').textContent = '----';
+    openModal('modal-pin');
+  }
+
+  function handlePinKey(k) {
+    if (k === 'C') {
+      pinBuffer = '';
+    } else if (k === 'OK') {
+      if (pinBuffer === '0909') {
+        window.SoundFX.upgrade();
+        openModal('modal-admin');
+        return;
+      } else {
+        window.SoundFX.error();
+        showToast('Invalid Access Code');
+        pinBuffer = '';
+      }
+    } else if (pinBuffer.length < 4) {
+      pinBuffer += k;
+      if (pinBuffer.length === 4 && pinBuffer === '0909') {
+        window.SoundFX.upgrade();
+        openModal('modal-admin');
+        return;
+      }
+    }
+    el('pin-display').textContent = pinBuffer.padEnd(4, '-');
+  }
+
+  function updateHUD(st, context) {
+    el('hud-cash').textContent = CFG.formatMoney(st.cash);
+    el('hud-wood').textContent = Math.floor(st.wood);
+    el('hud-meat').textContent = Math.floor(st.meat);
+    el('hud-gold').textContent = Math.floor(st.gold);
+
+    const carried = Math.floor(st.wood + st.meat + st.gold);
+    const maxCap = CFG.PLAYER_UPGRADES.backpack.valueAt(st.upgrades.backpack);
+    const bp = el('hud-backpack-pill');
+    el('hud-backpack').textContent = `${carried}/${maxCap}`;
+    bp.classList.toggle('full', carried >= maxCap);
+
+    // Investor bar
+    const target = CFG.getInvestorTarget(st.rebirths);
+    const pct = Math.min(100, (st.cash / target) * 100);
+    const biome = CFG.getBiome(st.rebirths);
+    el('hud-biome').textContent = `${biome.name} (x${biome.mult})`;
+    el('hud-investor-txt').textContent = `${CFG.formatMoney(st.cash)} / ${CFG.formatMoney(target)}`;
+    el('hud-investor-fill').style.width = pct.toFixed(1) + '%';
+    el('investor-bar').classList.toggle('ready', st.cash >= target || context.investorLanded);
+
+    // Day/Night & Base HP
+    el('hud-time').textContent = context.isNight ? '🌙 Night' : '☀️ Day';
+    const hpPill = el('base-hp-pill');
+    if (context.baseHp < context.baseMaxHp || context.activeBears > 0) {
+      hpPill.classList.add('visible');
+      el('hud-base-hp').textContent = `🏰 ${Math.ceil(context.baseHp)}/${context.baseMaxHp}`;
+    } else {
+      hpPill.classList.remove('visible');
+    }
+
+    // Speed badge
+    const spBadge = el('speed-badge');
+    if (context.gameSpeed > 1) {
+      spBadge.classList.add('visible');
+      spBadge.textContent = `⏩ x${context.gameSpeed} Speed`;
+    } else {
+      spBadge.classList.remove('visible');
+    }
+
+    // Action button label
+    el('action-ico').textContent = context.actionIcon || '🪓';
+    el('action-lbl').textContent = context.actionLabel || 'ACTION';
+
+    // Quest Tracker
+    const q = context.activeQuest;
+    const qt = el('quest-tracker');
+    if (!q) {
+      qt.style.display = 'none';
+    } else {
+      qt.style.display = 'block';
+      const done = q.current >= q.target;
+      qt.classList.toggle('complete', done);
+      el('quest-title').textContent = q.title;
+      el('quest-progress').textContent = `${Math.min(q.current, q.target)}/${q.target}`;
+      el('quest-reward').textContent = `+${CFG.formatMoney(q.reward * biome.mult)}`;
+      el('quest-claim-btn').style.display = done ? 'inline-block' : 'none';
+    }
+  }
+
+  function initJoystick() {
+    const zone = el('joystick-zone');
+    const base = el('joystick-base');
+    const knob = el('joystick-knob');
+    if (!zone || !base || !knob) return;
+
+    function startJoy(clientX, clientY, touchId) {
+      window.SoundFX.unlock();
+      joyState.active = true;
+      joyState.touchId = touchId;
+      const rect = base.getBoundingClientRect();
+      joyState.originX = rect.left + rect.width / 2;
+      joyState.originY = rect.top + rect.height / 2;
+      moveJoy(clientX, clientY);
+    }
+
+    function moveJoy(clientX, clientY) {
+      if (!joyState.active) return;
+      let dx = clientX - joyState.originX;
+      let dy = clientY - joyState.originY;
+      const dist = Math.hypot(dx, dy);
+      if (dist > joyState.maxRadius) {
+        dx = (dx / dist) * joyState.maxRadius;
+        dy = (dy / dist) * joyState.maxRadius;
+      }
+      joyState.dx = dx / joyState.maxRadius;
+      joyState.dy = dy / joyState.maxRadius;
+      knob.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    }
+
+    function endJoy() {
+      joyState.active = false;
+      joyState.touchId = null;
+      joyState.dx = 0;
+      joyState.dy = 0;
+      knob.style.transform = 'translate(0px, 0px)';
+    }
+
+    // Multi-touch events
+    zone.addEventListener('touchstart', (e) => {
+      if (joyState.active) return;
+      const t = e.changedTouches[0];
+      if (!t) return;
+      e.preventDefault();
+      startJoy(t.clientX, t.clientY, t.identifier);
+    }, { passive: false });
+
+    zone.addEventListener('touchmove', (e) => {
+      if (!joyState.active) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        const t = e.changedTouches[i];
+        if (t.identifier === joyState.touchId) {
+          e.preventDefault();
+          moveJoy(t.clientX, t.clientY);
+          break;
+        }
+      }
+    }, { passive: false });
+
+    function onTouchEnd(e) {
+      if (!joyState.active) return;
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === joyState.touchId) {
+          endJoy();
+          break;
+        }
+      }
+    }
+    zone.addEventListener('touchend', onTouchEnd, { passive: true });
+    zone.addEventListener('touchcancel', onTouchEnd, { passive: true });
+
+    // Mouse fallback for desktop preview
+    let mouseDown = false;
+    zone.addEventListener('mousedown', (e) => {
+      mouseDown = true;
+      startJoy(e.clientX, e.clientY, 'mouse');
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (mouseDown) moveJoy(e.clientX, e.clientY);
+    });
+    window.addEventListener('mouseup', () => {
+      if (mouseDown) {
+        mouseDown = false;
+        endJoy();
+      }
+    });
+  }
+
+  function init(api) {
+    gameApi = api;
+    initJoystick();
+
+    // Cash counter long-press -> Secret Admin PIN
+    const cashPill = el('pill-cash');
+    const startPress = () => {
+      clearTimeout(cashPressTimer);
+      cashPressTimer = setTimeout(() => {
+        openPinModal();
+      }, 1500);
+    };
+    const cancelPress = () => clearTimeout(cashPressTimer);
+    cashPill.addEventListener('touchstart', startPress, { passive: true });
+    cashPill.addEventListener('touchend', cancelPress, { passive: true });
+    cashPill.addEventListener('touchcancel', cancelPress, { passive: true });
+    cashPill.addEventListener('mousedown', startPress);
+    cashPill.addEventListener('mouseup', cancelPress);
+    cashPill.addEventListener('mouseleave', cancelPress);
+
+    // Top HUD buttons
+    el('investor-bar').addEventListener('click', openInvestorModal);
+    el('btn-mute').addEventListener('click', () => {
+      const next = !window.SoundFX.isMuted();
+      window.SoundFX.setMuted(next);
+      el('btn-mute').textContent = next ? '🔇' : '🔊';
+    });
+    el('btn-settings').addEventListener('click', () => openModal('modal-settings'));
+
+    // Quest claim
+    el('quest-tracker').addEventListener('click', () => gameApi.claimQuest());
+
+    // Quick Dock buttons
+    el('dock-tools').addEventListener('click', () => openShop('axe'));
+    el('dock-upgrades').addEventListener('click', () => openShop('player'));
+    el('dock-base').addEventListener('click', () => openShop('base'));
+    el('dock-auto').addEventListener('click', () => openShop('auto'));
+
+    // Action button (multi-touch safe!)
+    const actBtn = el('action-btn');
+    actBtn.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      window.SoundFX.unlock();
+      gameApi.triggerManualAction();
+    }, { passive: false });
+    actBtn.addEventListener('click', () => {
+      window.SoundFX.unlock();
+      gameApi.triggerManualAction();
+    });
+
+    // Close buttons
+    document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+      btn.addEventListener('click', closeAllModals);
+    });
+
+    // Settings modal controls
+    el('btn-toggle-shadows').addEventListener('click', () => {
+      const enabled = gameApi.toggleShadows();
+      el('btn-toggle-shadows').textContent = enabled ? 'ON' : 'OFF';
+    });
+    el('btn-save-now').addEventListener('click', () => {
+      gameApi.saveNow();
+      showToast('Progress Saved!');
+    });
+    el('btn-open-pin').addEventListener('click', openPinModal);
+
+    // Investor rebirth confirm
+    el('btn-accept-rebirth').addEventListener('click', () => {
+      gameApi.performRebirth();
+      closeAllModals();
+    });
+
+    // Offline claim
+    el('btn-claim-offline').addEventListener('click', () => {
+      gameApi.claimOfflineEarnings();
+      closeAllModals();
+    });
+
+    // PIN Keypad
+    document.querySelectorAll('.pin-key').forEach((k) => {
+      k.addEventListener('click', () => handlePinKey(k.dataset.key));
+    });
+
+    // Admin Panel actions
+    el('adm-cash-10k').addEventListener('click', () => gameApi.adminAddCash(10000));
+    el('adm-cash-1m').addEventListener('click', () => gameApi.adminAddCash(1000000));
+    el('adm-cash-10m').addEventListener('click', () => gameApi.adminAddCash(10000000));
+    el('adm-cash-custom-btn').addEventListener('click', () => {
+      const val = parseFloat(el('adm-cash-custom').value);
+      if (isFinite(val) && val > 0) {
+        gameApi.adminAddCash(val);
+        el('adm-cash-custom').value = '';
+      }
+    });
+    el('adm-unlock-all').addEventListener('click', () => gameApi.adminUnlockAll());
+    el('adm-max-tools').addEventListener('click', () => gameApi.adminMaxTools());
+    el('adm-speed-1').addEventListener('click', () => gameApi.adminSetSpeed(1));
+    el('adm-speed-2').addEventListener('click', () => gameApi.adminSetSpeed(2));
+    el('adm-speed-5').addEventListener('click', () => gameApi.adminSetSpeed(5));
+    el('adm-spawn-bears').addEventListener('click', () => gameApi.adminSpawnBears());
+    el('adm-summon-investor').addEventListener('click', () => gameApi.adminSummonInvestor());
+    el('adm-trigger-rebirth').addEventListener('click', () => {
+      gameApi.performRebirth(true);
+      closeAllModals();
+    });
+    el('adm-reset-save').addEventListener('click', () => {
+      const btn = el('adm-reset-save');
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        btn.textContent = 'Tap Again to Confirm Reset';
+        return;
+      }
+      gameApi.adminResetSave();
+      btn.textContent = 'Full Save Reset';
+      closeAllModals();
+    });
+  }
+
+  return {
+    init,
+    updateHUD,
+    openShop,
+    openInvestorModal,
+    openOfflineModal,
+    showToast,
+    spawnFloatingText,
+    updateCustomerBubble,
+    getJoystickVector: () => ({ x: joyState.dx, y: joyState.dy })
+  };
+})();
+
+</script>
+  <script>
+/* ==========================================================================
+   Timber Tycoon 3D — Core Engine, Auto-Interact, AI, Persistence & Loop
+   ========================================================================== */
+
+(function () {
+  const CFG = window.GAME_CONFIG;
+
+  function createDefaultState() {
+    return {
+      cash: 0,
+      netWorth: 0,
+      wood: 0,
+      meat: 0,
+      gold: 0,
+      axeTier: 1,
+      swordTier: 0,
+      pickaxeTier: 0,
+      upgrades: { backpack: 0, speed: 0, magnet: 0 },
+      baseLevel: 1,
+      fenceLevel: 0,
+      towerLevel: 0,
+      automation: { tractor: 0, hunter: 0, miner: 0, salesManager: 0 },
+      bearUnlocked: false,
+      caveUnlocked: false,
+      rebirths: 0,
+      questIndex: 0,
+      stats: {
+        treesChopped: 0,
+        ordersFilled: 0,
+        bearsKilled: 0,
+        goldMined: 0
+      },
+      orderCount: 0,
+      lastSavedAt: Date.now()
+    };
+  }
+
+  let state = createDefaultState();
+  let pendingOfflineCash = 0;
+  let gameSpeed = 1;
+  let shadowsEnabled = true;
+  let animFrameId = null;
+  let autoSaveTimerId = null;
+
+  // Three.js core objects
+  let renderer, scene, camera, hemiLight, sunLight, skyColorObj;
+  let world = null;
+  let player = null;
+  let customer = null;
+  let tractor = null;
+  let autoHunter = null;
+  let minecart = null;
+  let salesManager = null;
+  let helicopter = null;
+
+  let bears = [];
+  let drops = [];
+  let particles = [];
+  let projectiles = [];
+
+  // Runtime timers & flags
+  let dayTime = 0.22; // Start in bright morning
+  let isNight = false;
+  let baseHp = 120;
+  let baseMaxHp = 120;
+  let cameraShake = 0;
+  let actionCooldown = 0;
+  let bearSpawnTimer = 4;
+  let turretCooldown = 0;
+  let activePadCooldown = 0;
+  let lastOpenedPad = null;
+  const keysPressed = {};
+
+  // --- Safe localStorage Persistence ---
+  function saveGame() {
+    state.lastSavedAt = Date.now();
+    try {
+      localStorage.setItem(CFG.SAVE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // Ignore storage quota or sandbox restrictions
+    }
+  }
+
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(CFG.SAVE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object') {
+        const def = createDefaultState();
+        state = Object.assign(def, parsed);
+        state.upgrades = Object.assign(def.upgrades, parsed.upgrades || {});
+        state.automation = Object.assign(def.automation, parsed.automation || {});
+        state.stats = Object.assign(def.stats, parsed.stats || {});
+      }
+    } catch (e) {
+      state = createDefaultState();
+    }
+  }
+
+  function computePassiveIncomePerSec() {
+    const mult = CFG.getBiome(state.rebirths).mult;
+    let perSec = 0;
+    if (state.automation.tractor > 0) {
+      perSec += (1.2 + state.automation.tractor * 1.4) * CFG.RESOURCE_VALUES.wood;
+    }
+    if (state.automation.hunter > 0) {
+      perSec += (0.25 * state.automation.hunter) * CFG.RESOURCE_VALUES.meat;
+    }
+    if (state.automation.miner > 0) {
+      perSec += (0.18 * CFG.AUTOMATION.miner.rateAt(state.automation.miner)) * CFG.RESOURCE_VALUES.gold;
+    }
+    if (state.automation.salesManager > 0) {
+      perSec *= 1.35;
+    }
+    return perSec * mult;
+  }
+
+  function checkOfflineEarnings() {
+    if (!state.lastSavedAt) return;
+    const elapsedSec = Math.floor((Date.now() - state.lastSavedAt) / 1000);
+    if (elapsedSec < 45) return;
+    const cappedSec = Math.min(elapsedSec, CFG.MAX_OFFLINE_SECONDS);
+    const rate = computePassiveIncomePerSec();
+    if (rate <= 0) return;
+    const earned = Math.floor(rate * cappedSec * 0.65);
+    if (earned >= 10) {
+      pendingOfflineCash = earned;
+      window.UIManager.openOfflineModal(cappedSec, earned);
+    }
+  }
+
+  // --- Helper: Project 3D world point to 2D screen ---
+  const projVec = new THREE.Vector3();
+  function worldToScreen(x, y, z) {
+    projVec.set(x, y, z);
+    projVec.project(camera);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    return {
+      x: (projVec.x * 0.5 + 0.5) * w,
+      y: (-projVec.y * 0.5 + 0.5) * h,
+      visible: projVec.z < 1
+    };
+  }
+
+  function floatTextAt(x, y, z, text, color) {
+    const p = worldToScreen(x, y, z);
+    if (p.visible) {
+      window.UIManager.spawnFloatingText(p.x, p.y, text, color);
+    }
+  }
+
+  // --- Customer Order Generator ---
+  function generateCustomerOrder() {
+    state.orderCount++;
+    const unlocked = ['wood'];
+    if (state.bearUnlocked) unlocked.push('meat');
+    if (state.caveUnlocked) unlocked.push('gold');
+    const pick = unlocked[Math.floor(Math.random() * unlocked.length)];
+    let req = 5;
+    if (pick === 'wood') {
+      req = Math.min(60, 5 + Math.floor(state.orderCount * 1.4));
+    } else if (pick === 'meat') {
+      req = Math.min(25, 2 + Math.floor(state.orderCount * 0.35));
+    } else {
+      req = Math.min(20, 2 + Math.floor(state.orderCount * 0.25));
+    }
+    return { resource: pick, required: req, delivered: 0 };
+  }
+
+  function spawnNextCustomer() {
+    if (customer) {
+      scene.remove(customer.root);
+      window.WorldBuilder.disposeObject(customer.root);
+    }
+    customer = window.EntityFactory.createCustomer(scene, generateCustomerOrder());
+  }
+
+  function recalcBaseStats() {
+    const bCfg = CFG.BASE_TIERS.find((b) => b.level === state.baseLevel) || CFG.BASE_TIERS[0];
+    const fCfg = CFG.DEFENSES.fence[state.fenceLevel] || CFG.DEFENSES.fence[0];
+    baseMaxHp = bCfg.maxHp + fCfg.hpBonus;
+    baseHp = Math.min(baseMaxHp, Math.max(baseHp, baseMaxHp));
+  }
+
+  function checkMilestoneUnlocks() {
+    let changed = false;
+    if (!state.bearUnlocked && state.netWorth >= CFG.UNLOCK_MILESTONES.bearZoneNetWorth) {
+      state.bearUnlocked = true;
+      changed = true;
+      window.SoundFX.upgrade();
+      window.UIManager.showToast('🐻 Bear Zone & Sword Shop Unlocked!');
+    }
+    if (!state.caveUnlocked && (state.baseLevel >= 4 || state.netWorth >= CFG.UNLOCK_MILESTONES.goldCaveNetWorth)) {
+      state.caveUnlocked = true;
+      changed = true;
+      window.SoundFX.upgrade();
+      window.UIManager.showToast('⛏️ Gold Cave & Pickaxe Shop Unlocked!');
+    }
+    if (changed && world) {
+      world.updateZoneGates(state.bearUnlocked, state.caveUnlocked);
+      saveGame();
+    }
+    // Investor Helicopter auto-arrival when cash reaches target
+    const target = CFG.getInvestorTarget(state.rebirths);
+    if (state.cash >= target && helicopter && !helicopter.active) {
+      summonInvestorHelicopter();
+    }
+  }
+
+  function summonInvestorHelicopter() {
+    if (!helicopter || helicopter.active) return;
+    helicopter.active = true;
+    helicopter.landed = false;
+    helicopter.root.visible = true;
+    helicopter.root.position.set(10.5, 26, -17.5);
+    helicopter.npc.visible = false;
+    window.SoundFX.helicopter();
+    window.UIManager.showToast('🚁 Investor Helicopter Arriving at Helipad!');
+  }
+
+  function addCash(amount, worldX, worldZ) {
+    const val = Math.floor(amount);
+    if (val <= 0) return;
+    state.cash += val;
+    state.netWorth += val;
+    if (worldX !== undefined) {
+      floatTextAt(worldX, 2.6, worldZ, '+' + CFG.formatMoney(val), '#4ade80');
+    }
+    checkMilestoneUnlocks();
+  }
+
+  function getBackpackCap() {
+    return CFG.PLAYER_UPGRADES.backpack.valueAt(state.upgrades.backpack);
+  }
+
+  function getBackpackUsed() {
+    return state.wood + state.meat + state.gold;
+  }
+
+  function addResourceToPlayer(type, amount, worldX, worldZ) {
+    const cap = getBackpackCap();
+    const space = Math.max(0, cap - getBackpackUsed());
+    const take = Math.min(amount, space);
+    if (take <= 0) return 0;
+    state[type] += take;
+    const icon = type === 'wood' ? '🪵' : (type === 'meat' ? '🥩' : '🪙');
+    if (worldX !== undefined) {
+      floatTextAt(worldX, 2.1, worldZ, `+${take} ${icon}`, type === 'gold' ? '#facc15' : '#ffffff');
+    }
+    return take;
+  }
+
+  // --- Rebuild Entire World (Init & Rebirth) ---
+  function buildSceneEntities() {
+    // Dispose prior dynamic entities cleanly
+    if (world) world.destroy();
+    if (player) { scene.remove(player.root); window.WorldBuilder.disposeObject(player.root); }
+    if (customer) { scene.remove(customer.root); window.WorldBuilder.disposeObject(customer.root); }
+    if (tractor) { scene.remove(tractor.root); window.WorldBuilder.disposeObject(tractor.root); }
+    if (autoHunter) { scene.remove(autoHunter.root); window.WorldBuilder.disposeObject(autoHunter.root); }
+    if (minecart) { scene.remove(minecart.root); window.WorldBuilder.disposeObject(minecart.root); }
+    if (salesManager) { scene.remove(salesManager.root); window.WorldBuilder.disposeObject(salesManager.root); }
+    if (helicopter) { scene.remove(helicopter.root); window.WorldBuilder.disposeObject(helicopter.root); }
+
+    bears.forEach((b) => { scene.remove(b.root); window.WorldBuilder.disposeObject(b.root); });
+    drops.forEach((d) => { scene.remove(d.mesh); window.WorldBuilder.disposeObject(d.mesh); });
+    particles.forEach((p) => { scene.remove(p.mesh); window.WorldBuilder.disposeObject(p.mesh); });
+    projectiles.forEach((p) => { scene.remove(p.mesh); window.WorldBuilder.disposeObject(p.mesh); });
+    bears = [];
+    drops = [];
+    particles = [];
+    projectiles = [];
+
+    const biome = CFG.getBiome(state.rebirths);
+    scene.fog = new THREE.FogExp2(biome.fogColor, 0.0085);
+    skyColorObj = new THREE.Color(biome.skyDay);
+    scene.background = skyColorObj;
+
+    world = window.WorldBuilder.createWorld(scene, biome);
+    world.rebuildBase(state.baseLevel);
+    world.rebuildFence(state.fenceLevel);
+    world.rebuildTower(state.towerLevel);
+    world.rebuildMineTrack(state.automation.miner);
+    world.updateZoneGates(state.bearUnlocked, state.caveUnlocked);
+
+    player = window.EntityFactory.createPlayer(scene, biome);
+    player.equipTool('axe', CFG.AXES[state.axeTier - 1]);
+
+    tractor = window.EntityFactory.createTractor(scene);
+    tractor.root.visible = state.automation.tractor > 0;
+
+    autoHunter = window.EntityFactory.createAutoHunter(scene);
+    autoHunter.root.visible = state.automation.hunter > 0;
+
+    minecart = window.EntityFactory.createMinecart(scene);
+    minecart.root.visible = state.automation.miner > 0;
+
+    salesManager = window.EntityFactory.createSalesManager(scene);
+    salesManager.root.visible = state.automation.salesManager > 0;
+
+    helicopter = window.EntityFactory.createInvestorHelicopter(scene);
+
+    recalcBaseStats();
+    spawnNextCustomer();
+  }
+
+  // --- Active Quest Evaluation ---
+  function getActiveQuestInfo() {
+    if (state.questIndex >= CFG.QUESTS.length) return null;
+    const q = CFG.QUESTS[state.questIndex];
+    let current = 0;
+    switch (q.type) {
+      case 'treesChopped': current = state.stats.treesChopped; break;
+      case 'ordersFilled': current = state.stats.ordersFilled; break;
+      case 'axeTier': current = state.axeTier; break;
+      case 'backpackLv': current = state.upgrades.backpack; break;
+      case 'tractorLv': current = state.automation.tractor; break;
+      case 'bearUnlocked': current = state.bearUnlocked ? 1 : 0; break;
+      case 'swordTier': current = state.swordTier; break;
+      case 'bearsKilled': current = state.stats.bearsKilled; break;
+      case 'baseLevel': current = state.baseLevel; break;
+      case 'towerLevel': current = state.towerLevel; break;
+      case 'caveUnlocked': current = state.caveUnlocked ? 1 : 0; break;
+      case 'goldMined': current = state.stats.goldMined; break;
+      case 'salesLevel': current = state.automation.salesManager; break;
+      case 'investorReady': current = state.cash >= CFG.getInvestorTarget(state.rebirths) ? 1 : 0; break;
+    }
+    return Object.assign({}, q, { current });
+  }
+
+  // --- Combat & Gathering Handlers ---
+  function hitTree(tree, damage, woodBonus, fromPlayer) {
+    if (!tree.alive) return;
+    tree.hp -= damage;
+    tree.wobble = 0.25;
+    if (fromPlayer) {
+      window.SoundFX.chop();
+      cameraShake = Math.max(cameraShake, 0.14);
+      floatTextAt(tree.x, 3.2, tree.z, `-${damage}`, '#fbbf24');
+      window.EntityFactory.spawnParticles(scene, particles, tree.x, 1.8, tree.z, 0x8b5a2b, 5);
+    }
+    if (tree.hp <= 0) {
+      tree.alive = false;
+      tree.collider.active = false;
+      tree.respawnTimer = 8.5;
+      tree.fallProgress = 0.01;
+      if (fromPlayer) {
+        state.stats.treesChopped++;
+        window.SoundFX.treeFall();
+        const yieldAmt = tree.woodReward + woodBonus;
+        drops.push(window.EntityFactory.createDrop(scene, 'wood', tree.x, tree.z, yieldAmt));
+      }
+    }
+  }
+
+  function hitGoldVein(vein, damage, goldBonus) {
+    if (!vein.alive) return;
+    vein.hp -= damage;
+    vein.wobble = 0.22;
+    window.SoundFX.mine();
+    cameraShake = Math.max(cameraShake, 0.16);
+    floatTextAt(vein.x, 2.5, vein.z, `-${damage}`, '#fde047');
+    window.EntityFactory.spawnParticles(scene, particles, vein.x, 1.3, vein.z, 0xfacc15, 7);
+    if (vein.hp <= 0) {
+      vein.alive = false;
+      vein.collider.active = false;
+      vein.mesh.visible = false;
+      vein.respawnTimer = 11.0;
+      state.stats.goldMined++;
+      const yieldAmt = vein.goldReward + goldBonus;
+      drops.push(window.EntityFactory.createDrop(scene, 'gold', vein.x, vein.z, yieldAmt));
+    }
+  }
+
+  function hitBear(bear, damage, meatYield, autoCollect) {
+    bear.hp -= damage;
+    bear.hitFlash = 0.15;
+    window.EntityFactory.spawnParticles(scene, particles, bear.root.position.x, 1.3, bear.root.position.z, 0xef4444, 5);
+    floatTextAt(bear.root.position.x, 2.5, bear.root.position.z, `-${damage}`, '#f87171');
+    if (bear.hp <= 0) {
+      state.stats.bearsKilled++;
+      const bx = bear.root.position.x;
+      const bz = bear.root.position.z;
+      const amt = Math.max(1, meatYield);
+      if (autoCollect) {
+        const added = addResourceToPlayer('meat', amt, bx, bz);
+        if (added < amt) {
+          // Excess sold directly when turret auto-collects
+          const mult = CFG.getBiome(state.rebirths).mult;
+          addCash((amt - added) * CFG.RESOURCE_VALUES.meat * mult, bx, bz);
+        }
+      } else {
+        drops.push(window.EntityFactory.createDrop(scene, 'meat', bx, bz, amt));
+      }
+      scene.remove(bear.root);
+      window.WorldBuilder.disposeObject(bear.root);
+      const idx = bears.indexOf(bear);
+      if (idx !== -1) bears.splice(idx, 1);
+    }
+  }
+
+  function sellToCustomer(fromSalesManager) {
+    if (!customer || customer.state !== 'waiting') return false;
+    const ord = customer.order;
+    const res = ord.resource;
+    const have = Math.floor(state[res]);
+    if (have <= 0) return false;
+
+    const need = ord.required - ord.delivered;
+    const give = Math.min(have, need);
+    if (give <= 0) return false;
+
+    state[res] -= give;
+    ord.delivered += give;
+    const mult = CFG.getBiome(state.rebirths).mult;
+    let earned = give * CFG.RESOURCE_VALUES[res] * mult;
+
+    if (ord.delivered >= ord.required) {
+      earned = Math.floor(earned * 1.25); // 25% Order Completion Bonus!
+      state.stats.ordersFilled++;
+      customer.state = 'leaving';
+      if (!fromSalesManager) {
+        window.SoundFX.cash();
+      }
+    } else if (!fromSalesManager) {
+      window.SoundFX.cash();
+    }
+    addCash(earned, customer.root.position.x, customer.root.position.z);
+    saveGame();
+    return true;
+  }
+
+  // --- Find Nearest Context Target for Auto-Interact & Action Button ---
+  function findContextTarget() {
+    const px = player.root.position.x;
+    const pz = player.root.position.z;
+
+    // 1. Investor Helicopter
+    if (helicopter && helicopter.landed) {
+      if (Math.hypot(px - 7.5, pz + 16.0) < 4.8) {
+        return { type: 'investor', icon: '🚁', label: 'DEAL' };
+      }
+    }
+
+    // 2. Selling Counter
+    if (Math.hypot(px - 0, pz - 3.4) < 3.4) {
+      return { type: 'sell', icon: '💵', label: 'SELL' };
+    }
+
+    // 3. Shop Pads
+    for (let i = 0; i < world.shopPads.length; i++) {
+      const pad = world.shopPads[i];
+      if (Math.hypot(px - pad.x, pz - pad.z) < pad.r) {
+        return { type: 'shop', pad, icon: '🛒', label: 'SHOP' };
+      }
+    }
+
+    // 4. Nearest Bear
+    let bestBear = null;
+    let bestBearD = 4.2;
+    for (let i = 0; i < bears.length; i++) {
+      const b = bears[i];
+      const d = Math.hypot(px - b.root.position.x, pz - b.root.position.z);
+      if (d < bestBearD) {
+        bestBearD = d;
+        bestBear = b;
+      }
+    }
+    if (bestBear) return { type: 'bear', target: bestBear, icon: '⚔️', label: 'ATTACK' };
+
+    // 5. Nearest Gold Vein
+    if (state.caveUnlocked) {
+      let bestVein = null;
+      let bestVeinD = 3.8;
+      for (let i = 0; i < world.goldVeins.length; i++) {
+        const v = world.goldVeins[i];
+        if (!v.alive) continue;
+        const d = Math.hypot(px - v.x, pz - v.z);
+        if (d < bestVeinD) {
+          bestVeinD = d;
+          bestVein = v;
+        }
+      }
+      if (bestVein) return { type: 'vein', target: bestVein, icon: '⛏️', label: 'MINE' };
+    }
+
+    // 6. Nearest Tree
+    let bestTree = null;
+    let bestTreeD = 3.6;
+    for (let i = 0; i < world.trees.length; i++) {
+      const t = world.trees[i];
+      if (!t.alive) continue;
+      const d = Math.hypot(px - t.x, pz - t.z);
+      if (d < bestTreeD) {
+        bestTreeD = d;
+        bestTree = t;
+      }
+    }
+    if (bestTree) return { type: 'tree', target: bestTree, icon: '🪓', label: 'CHOP' };
+
+    return { type: 'none', icon: '🪓', label: 'SWING' };
+  }
+
+  function performContextAction(ctx, isManual) {
+    if (ctx.type === 'tree') {
+      const axe = CFG.AXES[state.axeTier - 1];
+      player.equipTool('axe', axe);
+      player.swingTimer = 0.24;
+      actionCooldown = 0.34;
+      hitTree(ctx.target, axe.damage, axe.yield, true);
+    } else if (ctx.type === 'bear') {
+      const sword = CFG.SWORDS[state.swordTier];
+      player.equipTool(state.swordTier > 0 ? 'sword' : 'axe', state.swordTier > 0 ? sword : CFG.AXES[state.axeTier - 1]);
+      player.swingTimer = 0.22;
+      actionCooldown = 0.32;
+      window.SoundFX.slash();
+      cameraShake = Math.max(cameraShake, 0.16);
+      hitBear(ctx.target, sword.damage, sword.yield, false);
+    } else if (ctx.type === 'vein') {
+      if (state.pickaxeTier === 0) {
+        if (isManual) window.UIManager.showToast('Buy a Pickaxe at the Pickaxe Shop!');
+        return;
+      }
+      const pk = CFG.PICKAXES[state.pickaxeTier];
+      player.equipTool('pickaxe', pk);
+      player.swingTimer = 0.24;
+      actionCooldown = 0.36;
+      hitGoldVein(ctx.target, pk.damage, pk.yield);
+    } else if (ctx.type === 'sell') {
+      if (sellToCustomer(false)) {
+        actionCooldown = 0.35;
+      } else if (isManual && getBackpackUsed() > 0) {
+        // Sell any surplus resources directly at base value when tapping SELL
+        const mult = CFG.getBiome(state.rebirths).mult;
+        const cash = (state.wood * CFG.RESOURCE_VALUES.wood + state.meat * CFG.RESOURCE_VALUES.meat + state.gold * CFG.RESOURCE_VALUES.gold) * mult;
+        state.wood = 0; state.meat = 0; state.gold = 0;
+        window.SoundFX.cash();
+        addCash(cash, 0, 4.5);
+        saveGame();
+        actionCooldown = 0.4;
+      }
+    } else if (ctx.type === 'shop' && isManual) {
+      const tabMap = { axe: 'axe', upgrades: 'player', sword: 'sword', pickaxe: 'pickaxe' };
+      window.UIManager.openShop(tabMap[ctx.pad.id] || 'axe');
+    } else if (ctx.type === 'investor' && isManual) {
+      window.UIManager.openInvestorModal();
+    } else if (isManual) {
+      player.swingTimer = 0.22;
+      window.SoundFX.chop();
+    }
+  }
+
+  // --- Main Update Loop ---
+  let lastTime = performance.now();
+
+  function update(dt) {
+    const scaledDt = dt * gameSpeed;
+    const biome = CFG.getBiome(state.rebirths);
+
+    // 1. Day/Night Cycle
+    dayTime = (dayTime + scaledDt / CFG.DAY_CYCLE_SECONDS) % 1;
+    const sunAngle = dayTime * Math.PI * 2;
+    const sunHeight = Math.sin(sunAngle);
+    isNight = sunHeight < 0.05;
+
+    sunLight.position.set(Math.cos(sunAngle) * 45, Math.max(8, sunHeight * 50), 22);
+    const dayFactor = Math.max(0, Math.min(1, (sunHeight + 0.15) / 0.5));
+    sunLight.intensity = 0.25 + dayFactor * 0.95;
+    hemiLight.intensity = 0.32 + dayFactor * 0.55;
+
+    const cDay = new THREE.Color(biome.skyDay);
+    const cSunset = new THREE.Color(biome.skySunset);
+    const cNight = new THREE.Color(biome.skyNight);
+    if (sunHeight > 0.25) {
+      skyColorObj.copy(cDay);
+    } else if (sunHeight > -0.1) {
+      const t = (sunHeight + 0.1) / 0.35;
+      skyColorObj.copy(cSunset).lerp(cDay, t);
+    } else {
+      const t = Math.max(0, Math.min(1, (-sunHeight - 0.1) / 0.3));
+      skyColorObj.copy(cSunset).lerp(cNight, t);
+    }
+    scene.background = skyColorObj;
+    if (scene.fog) scene.fog.color.copy(skyColorObj);
+
+    // Toggle torches & night lights
+    const nightIntensityFactor = isNight ? 1.0 : 0.15;
+    const flicker = 0.9 + Math.sin(performance.now() * 0.012) * 0.1;
+    for (let i = 0; i < world.nightLights.length; i++) {
+      const nl = world.nightLights[i];
+      nl.light.intensity = nl.baseIntensity * nightIntensityFactor * flicker;
+      nl.flameMat.emissiveIntensity = isNight ? 1.4 : 0.35;
+      nl.flame.scale.setScalar(isNight ? 1.15 * flicker : 0.75);
+    }
+
+    // 2. Player Movement (Joystick + Keyboard)
+    const joy = window.UIManager.getJoystickVector();
+    let mx = joy.x;
+    let mz = joy.y;
+    if (keysPressed['KeyW'] || keysPressed['ArrowUp']) mz -= 1;
+    if (keysPressed['KeyS'] || keysPressed['ArrowDown']) mz += 1;
+    if (keysPressed['KeyA'] || keysPressed['ArrowLeft']) mx -= 1;
+    if (keysPressed['KeyD'] || keysPressed['ArrowRight']) mx += 1;
+
+    const mag = Math.hypot(mx, mz);
+    const speed = CFG.PLAYER_UPGRADES.speed.valueAt(state.upgrades.speed);
+    if (mag > 0.05) {
+      const nx = mx / Math.max(1, mag);
+      const nz = mz / Math.max(1, mag);
+      player.root.position.x += nx * speed * scaledDt;
+      player.root.position.z += nz * speed * scaledDt;
+      world.resolveCollisions(player.root.position, player.radius);
+      const targetRot = Math.atan2(nx, nz);
+      player.root.rotation.y = targetRot;
+      player.walkPhase += scaledDt * 12;
+      player.leftLeg.rotation.x = Math.sin(player.walkPhase) * 0.6;
+      player.rightLeg.rotation.x = -Math.sin(player.walkPhase) * 0.6;
+      player.leftArm.rotation.x = -Math.sin(player.walkPhase) * 0.45;
+    } else {
+      player.leftLeg.rotation.x *= 0.85;
+      player.rightLeg.rotation.x *= 0.85;
+      player.leftArm.rotation.x *= 0.85;
+    }
+
+    // Tool Swing Animation
+    if (player.swingTimer > 0) {
+      player.swingTimer -= scaledDt;
+      player.armPivot.rotation.x = -Math.sin((player.swingTimer / 0.24) * Math.PI) * 1.45;
+    } else {
+      player.armPivot.rotation.x *= 0.8;
+    }
+
+    // 3. Auto-Interact Context
+    const ctx = findContextTarget();
+    if (actionCooldown > 0) actionCooldown -= scaledDt;
+    if (activePadCooldown > 0) activePadCooldown -= dt;
+
+    if (actionCooldown <= 0) {
+      if (ctx.type === 'tree' || ctx.type === 'bear' || ctx.type === 'vein' || ctx.type === 'sell') {
+        performContextAction(ctx, false);
+      }
+    }
+    // Auto-open shop once when stepping onto a shop pad
+    if (ctx.type === 'shop') {
+      if (lastOpenedPad !== ctx.pad.id && activePadCooldown <= 0) {
+        lastOpenedPad = ctx.pad.id;
+        activePadCooldown = 2.0;
+        const tabMap = { axe: 'axe', upgrades: 'player', sword: 'sword', pickaxe: 'pickaxe' };
+        window.UIManager.openShop(tabMap[ctx.pad.id] || 'axe');
+      }
+    } else {
+      lastOpenedPad = null;
+    }
+
+    // 4. Trees & Gold Veins Regrowth / Wobble
+    for (let i = 0; i < world.trees.length; i++) {
+      const t = world.trees[i];
+      if (!t.alive) {
+        if (t.fallProgress > 0 && t.fallProgress < 1) {
+          t.fallProgress = Math.min(1, t.fallProgress + scaledDt * 3.5);
+          t.mesh.rotation.z = t.fallProgress * (Math.PI / 2);
+          if (t.fallProgress >= 1) t.mesh.visible = false;
+        }
+        t.respawnTimer -= scaledDt;
+        if (t.respawnTimer <= 0) {
+          t.alive = true;
+          t.hp = t.maxHp;
+          t.fallProgress = 0;
+          t.mesh.rotation.z = 0;
+          t.mesh.visible = true;
+          t.collider.active = true;
+        }
+      } else if (t.wobble > 0) {
+        t.wobble -= scaledDt;
+        t.mesh.rotation.z = Math.sin(t.wobble * 45) * 0.14;
+      } else {
+        t.mesh.rotation.z = 0;
+      }
+    }
+
+    for (let i = 0; i < world.goldVeins.length; i++) {
+      const v = world.goldVeins[i];
+      if (!v.alive) {
+        v.respawnTimer -= scaledDt;
+        if (v.respawnTimer <= 0) {
+          v.alive = true;
+          v.hp = v.maxHp;
+          v.mesh.visible = true;
+          v.collider.active = true;
+        }
+      } else if (v.wobble > 0) {
+        v.wobble -= scaledDt;
+        v.mesh.scale.setScalar(1 + Math.sin(v.wobble * 50) * 0.08);
+      } else {
+        v.mesh.scale.setScalar(1);
+      }
+    }
+
+    // 5. Customer NPC Logic & Speech Bubble
+    if (customer) {
+      if (customer.state === 'arriving') {
+        const dx = customer.targetX - customer.root.position.x;
+        const dz = customer.targetZ - customer.root.position.z;
+        const d = Math.hypot(dx, dz);
+        if (d < 0.25) {
+          customer.state = 'waiting';
+          customer.root.rotation.y = Math.PI;
+        } else {
+          customer.root.position.x += (dx / d) * customer.speed * scaledDt;
+          customer.root.position.z += (dz / d) * customer.speed * scaledDt;
+          customer.root.rotation.y = Math.atan2(dx, dz);
+        }
+      } else if (customer.state === 'leaving') {
+        customer.root.position.z += customer.speed * scaledDt;
+        customer.root.rotation.y = 0;
+        if (customer.root.position.z > 18) {
+          spawnNextCustomer();
+        }
+      }
+
+      if (customer.state === 'waiting') {
+        const sp = worldToScreen(customer.root.position.x, 3.0, customer.root.position.z);
+        const o = customer.order;
+        const ico = o.resource === 'wood' ? '🪵' : (o.resource === 'meat' ? '🥩' : '🪙');
+        const pay = Math.floor(o.required * CFG.RESOURCE_VALUES[o.resource] * biome.mult * 1.25);
+        window.UIManager.updateCustomerBubble(sp.visible, sp.x, sp.y, `${ico} ${o.delivered}/${o.required} (${CFG.formatMoney(pay)})`);
+      } else {
+        window.UIManager.updateCustomerBubble(false);
+      }
+    }
+
+    // 6. Logging Tractor Automation
+    if (state.automation.tractor > 0 && tractor) {
+      tractor.root.visible = true;
+      tractor.saw.rotation.y += scaledDt * 12;
+      const tSpd = CFG.AUTOMATION.tractor.speedAt(state.automation.tractor);
+      const tCap = CFG.AUTOMATION.tractor.capAt(state.automation.tractor);
+
+      if (tractor.state === 'seeking') {
+        if (!tractor.targetTree || !tractor.targetTree.alive) {
+          // Pick nearest alive forest tree
+          let best = null, bd = 999;
+          for (let i = 0; i < world.trees.length; i++) {
+            const tr = world.trees[i];
+            if (!tr.alive || (tr.isDeep && !state.bearUnlocked)) continue;
+            const d = Math.hypot(tractor.root.position.x - tr.x, tractor.root.position.z - tr.z);
+            if (d < bd) { bd = d; best = tr; }
+          }
+          tractor.targetTree = best;
+        }
+        if (tractor.targetTree) {
+          const dx = tractor.targetTree.x - tractor.root.position.x;
+          const dz = tractor.targetTree.z - tractor.root.position.z;
+          const d = Math.hypot(dx, dz);
+          if (d < 2.8) {
+            tractor.state = 'chopping';
+            tractor.chopTimer = 0.65;
+          } else {
+            tractor.root.position.x += (dx / d) * tSpd * scaledDt;
+            tractor.root.position.z += (dz / d) * tSpd * scaledDt;
+            tractor.root.rotation.y = Math.atan2(dx, dz);
+          }
+        }
+      } else if (tractor.state === 'chopping') {
+        tractor.chopTimer -= scaledDt;
+        if (tractor.chopTimer <= 0) {
+          if (tractor.targetTree && tractor.targetTree.alive) {
+            hitTree(tractor.targetTree, 200, 0, false);
+            tractor.cargo += 3 + state.automation.tractor * 2;
+          }
+          tractor.targetTree = null;
+          tractor.state = tractor.cargo >= tCap ? 'returning' : 'seeking';
+        }
+      } else if (tractor.state === 'returning') {
+        const dx = -4 - tractor.root.position.x;
+        const dz = 2 - tractor.root.position.z;
+        const d = Math.hypot(dx, dz);
+        if (d < 2.2) {
+          // Deliver wood to storage/player (excess auto-sells if Sales Manager hired)
+          const added = addResourceToPlayer('wood', tractor.cargo, -4, 2);
+          const overflow = tractor.cargo - added;
+          if (overflow > 0 && state.automation.salesManager > 0) {
+            addCash(overflow * CFG.RESOURCE_VALUES.wood * biome.mult, -4, 2);
+          }
+          tractor.cargo = 0;
+          tractor.state = 'seeking';
+        } else {
+          tractor.root.position.x += (dx / d) * tSpd * scaledDt;
+          tractor.root.position.z += (dz / d) * tSpd * scaledDt;
+          tractor.root.rotation.y = Math.atan2(dx, dz);
+        }
+      }
+    }
+
+    // 7. Bears Spawning, AI & Base Raids (More Aggressive at Night!)
+    if (state.bearUnlocked) {
+      const maxBears = isNight ? 6 : 3;
+      bearSpawnTimer -= scaledDt;
+      if (bearSpawnTimer <= 0 && bears.length < maxBears) {
+        bearSpawnTimer = isNight ? 4.5 : 8.5;
+        const bx = 22 + Math.random() * 22;
+        const bz = -10 + Math.random() * 38;
+        const b = window.EntityFactory.createBear(scene, bx, bz, isNight);
+        b.raiding = isNight || Math.random() < 0.45;
+        bears.push(b);
+      }
+    }
+
+    const fenceCfg = CFG.DEFENSES.fence[state.fenceLevel] || CFG.DEFENSES.fence[0];
+    for (let i = bears.length - 1; i >= 0; i--) {
+      const b = bears[i];
+      if (b.attackCooldown > 0) b.attackCooldown -= scaledDt;
+
+      const distToPlayer = Math.hypot(player.root.position.x - b.root.position.x, player.root.position.z - b.root.position.z);
+      const distToBase = Math.hypot(0 - b.root.position.x, -7 - b.root.position.z);
+
+      let tx = b.root.position.x, tz = b.root.position.z;
+      let moveSpd = b.speed * (isNight ? 1.25 : 1.0);
+
+      if (distToPlayer < 10) {
+        tx = player.root.position.x;
+        tz = player.root.position.z;
+      } else if (b.raiding || isNight) {
+        tx = 0;
+        tz = -7;
+        if (distToBase < 14) moveSpd *= fenceCfg.slowFactor;
+      } else {
+        b.wanderTimer -= scaledDt;
+        if (b.wanderTimer <= 0) {
+          b.wanderTimer = 2 + Math.random() * 2;
+          b.wanderAngle = Math.random() * Math.PI * 2;
+        }
+        tx = b.root.position.x + Math.cos(b.wanderAngle) * 5;
+        tz = b.root.position.z + Math.sin(b.wanderAngle) * 5;
+        moveSpd *= 0.55;
+      }
+
+      const dx = tx - b.root.position.x;
+      const dz = tz - b.root.position.z;
+      const d = Math.hypot(dx, dz);
+      if (d > 2.2) {
+        b.root.position.x += (dx / d) * moveSpd * scaledDt;
+        b.root.position.z += (dz / d) * moveSpd * scaledDt;
+        b.root.rotation.y = Math.atan2(dx, dz);
+      } else if (distToBase < 5.5 && b.attackCooldown <= 0) {
+        b.attackCooldown = 1.6;
+        baseHp = Math.max(0, baseHp - (isNight ? 16 : 10));
+        window.SoundFX.bearRoar();
+        floatTextAt(0, 3.8, -7, `Base -${isNight ? 16 : 10}`, '#ef4444');
+        if (baseHp <= 0) {
+          // Base temporarily overwhelmed -> lose small wood fee & repair
+          const lostWood = Math.min(state.wood, 5);
+          state.wood -= lostWood;
+          baseHp = Math.floor(baseMaxHp * 0.5);
+          window.UIManager.showToast('⚠️ Bears raided camp! Upgrade Defenses!');
+        }
+      }
+    }
+
+    // Passive Base HP Regen
+    if (baseHp < baseMaxHp) {
+      baseHp = Math.min(baseMaxHp, baseHp + (4 + state.baseLevel * 3) * scaledDt);
+    }
+
+    // 8. Watchtower Turret Defense
+    if (state.towerLevel > 0 && bears.length > 0) {
+      const tCfg = CFG.DEFENSES.tower[state.towerLevel];
+      turretCooldown -= scaledDt;
+      if (turretCooldown <= 0) {
+        let target = null, bd = tCfg.range;
+        for (let i = 0; i < bears.length; i++) {
+          const d = Math.hypot(bears[i].root.position.x - 7.8, bears[i].root.position.z + 9.5);
+          if (d < bd) { bd = d; target = bears[i]; }
+        }
+        if (target) {
+          turretCooldown = state.towerLevel === 3 ? 0.45 : (state.towerLevel === 2 ? 0.7 : 1.0);
+          const color = state.towerLevel === 3 ? 0xf43f5e : (state.towerLevel === 2 ? 0x38bdf8 : 0xfacc15);
+          projectiles.push(window.EntityFactory.createProjectile(
+            scene,
+            new THREE.Vector3(7.8, 6.8, -9.5),
+            target,
+            tCfg.dps * turretCooldown,
+            color
+          ));
+          window.SoundFX.turret();
+        }
+      }
+    }
+
+    // Update Projectiles
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const p = projectiles[i];
+      p.life -= scaledDt;
+      if (p.life <= 0 || bears.indexOf(p.target) === -1) {
+        scene.remove(p.mesh);
+        window.WorldBuilder.disposeObject(p.mesh);
+        projectiles.splice(i, 1);
+        continue;
+      }
+      const dx = p.target.root.position.x - p.mesh.position.x;
+      const dy = 1.2 - p.mesh.position.y;
+      const dz = p.target.root.position.z - p.mesh.position.z;
+      const d = Math.hypot(dx, dy, dz);
+      if (d < 0.9) {
+        const autoCollect = CFG.DEFENSES.tower[state.towerLevel].autoCollect;
+        hitBear(p.target, Math.round(p.damage), 1 + state.towerLevel, autoCollect);
+        scene.remove(p.mesh);
+        window.WorldBuilder.disposeObject(p.mesh);
+        projectiles.splice(i, 1);
+      } else {
+        p.mesh.position.x += (dx / d) * p.speed * scaledDt;
+        p.mesh.position.y += (dy / d) * p.speed * scaledDt;
+        p.mesh.position.z += (dz / d) * p.speed * scaledDt;
+      }
+    }
+
+    // 9. Auto-Hunter, Auto-Miner Cart & Sales Manager
+    if (state.automation.hunter > 0 && autoHunter) {
+      autoHunter.root.visible = true;
+      autoHunter.attackTimer -= scaledDt;
+      if (bears.length > 0) {
+        const target = bears[0];
+        const dx = target.root.position.x - autoHunter.root.position.x;
+        const dz = target.root.position.z - autoHunter.root.position.z;
+        const d = Math.hypot(dx, dz);
+        if (d > 2.6) {
+          autoHunter.root.position.x += (dx / d) * 8.5 * scaledDt;
+          autoHunter.root.position.z += (dz / d) * 8.5 * scaledDt;
+          autoHunter.root.rotation.y = Math.atan2(dx, dz);
+        } else if (autoHunter.attackTimer <= 0) {
+          autoHunter.attackTimer = 0.7;
+          const dps = CFG.AUTOMATION.hunter.dpsAt(state.automation.hunter);
+          const yld = CFG.AUTOMATION.hunter.yieldAt(state.automation.hunter);
+          hitBear(target, dps, yld, true);
+        }
+      }
+    }
+
+    if (state.automation.miner > 0 && minecart) {
+      minecart.root.visible = true;
+      const spd = 0.25 + state.automation.miner * 0.12;
+      minecart.progress += minecart.dir * spd * scaledDt;
+      if (minecart.progress >= 1) {
+        minecart.progress = 1;
+        minecart.dir = -1;
+        // Delivered gold to base!
+        const amt = Math.round(CFG.AUTOMATION.miner.rateAt(state.automation.miner) * 2);
+        const added = addResourceToPlayer('gold', amt, -6, -6);
+        const overflow = amt - added;
+        if (overflow > 0 && state.automation.salesManager > 0) {
+          addCash(overflow * CFG.RESOURCE_VALUES.gold * biome.mult, -6, -6);
+        }
+      } else if (minecart.progress <= 0) {
+        minecart.progress = 0;
+        minecart.dir = 1;
+      }
+      minecart.root.position.set(-29 + minecart.progress * 23, 0, -24 + minecart.progress * 18);
+      minecart.root.rotation.y = Math.atan2(23 * minecart.dir, 18 * minecart.dir);
+      minecart.goldPile.visible = minecart.dir === 1;
+    }
+
+    if (state.automation.salesManager > 0 && salesManager) {
+      salesManager.root.visible = true;
+      salesManager.sellTimer -= scaledDt;
+      if (salesManager.sellTimer <= 0) {
+        salesManager.sellTimer = CFG.AUTOMATION.salesManager.intervalAt(state.automation.salesManager);
+        if (!sellToCustomer(true)) {
+          // Also auto-sell any extra carried resources gradually
+          const resList = ['gold', 'meat', 'wood'];
+          for (let i = 0; i < resList.length; i++) {
+            const r = resList[i];
+            if (state[r] >= 1) {
+              const batch = Math.min(Math.floor(state[r]), 4 * state.automation.salesManager);
+              state[r] -= batch;
+              addCash(batch * CFG.RESOURCE_VALUES[r] * biome.mult, 1.4, 4.0);
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    // 10. Investor Helicopter Animation
+    if (helicopter && helicopter.active) {
+      helicopter.rotor.rotation.y += scaledDt * 20;
+      if (!helicopter.landed) {
+        helicopter.root.position.y -= scaledDt * 6.5;
+        if (helicopter.root.position.y <= helicopter.targetY) {
+          helicopter.root.position.y = helicopter.targetY;
+          helicopter.landed = true;
+          helicopter.npc.visible = true;
+          window.UIManager.showToast('💼 Investor has landed! Visit Helipad or tap progress bar!');
+        }
+      }
+    }
+
+    // 11. Resource Drops + Magnet Pull
+    const magnetRange = CFG.PLAYER_UPGRADES.magnet.valueAt(state.upgrades.magnet);
+    for (let i = drops.length - 1; i >= 0; i--) {
+      const d = drops[i];
+      d.age += scaledDt;
+      d.mesh.rotation.y += scaledDt * 2.5;
+      if (d.mesh.position.y > 0.45 || d.vy > 0) {
+        d.mesh.position.x += d.vx * scaledDt;
+        d.mesh.position.z += d.vz * scaledDt;
+        d.mesh.position.y += d.vy * scaledDt;
+        d.vy -= 14 * scaledDt;
+        if (d.mesh.position.y < 0.45) {
+          d.mesh.position.y = 0.45;
+          d.vx = 0; d.vy = 0; d.vz = 0;
+        }
+      }
+
+      const dx = player.root.position.x - d.mesh.position.x;
+      const dz = player.root.position.z - d.mesh.position.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < magnetRange && getBackpackUsed() < getBackpackCap()) {
+        const pull = 16 * scaledDt;
+        d.mesh.position.x += (dx / (dist || 1)) * pull;
+        d.mesh.position.z += (dz / (dist || 1)) * pull;
+      }
+      if (dist < 1.35) {
+        const taken = addResourceToPlayer(d.type, d.amount, player.root.position.x, player.root.position.z);
+        if (taken > 0) {
+          window.SoundFX.pickup();
+          scene.remove(d.mesh);
+          window.WorldBuilder.disposeObject(d.mesh);
+          drops.splice(i, 1);
+        }
+      } else if (d.age > 45) {
+        scene.remove(d.mesh);
+        window.WorldBuilder.disposeObject(d.mesh);
+        drops.splice(i, 1);
+      }
+    }
+
+    // 12. Particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.life -= scaledDt;
+      if (p.life <= 0) {
+        scene.remove(p.mesh);
+        window.WorldBuilder.disposeObject(p.mesh);
+        particles.splice(i, 1);
+      } else {
+        p.mesh.position.x += p.vx * scaledDt;
+        p.mesh.position.y += p.vy * scaledDt;
+        p.mesh.position.z += p.vz * scaledDt;
+        p.vy -= 14 * scaledDt;
+        p.mesh.scale.setScalar(Math.max(0.01, p.life / p.maxLife));
+      }
+    }
+
+    // 13. Smooth Isometric Follow Camera + Impact Shake
+    const camTargetX = player.root.position.x;
+    const camTargetZ = player.root.position.z + 18;
+    const camTargetY = 17.5;
+    camera.position.x += (camTargetX - camera.position.x) * Math.min(1, dt * 6);
+    camera.position.z += (camTargetZ - camera.position.z) * Math.min(1, dt * 6);
+    camera.position.y += (camTargetY - camera.position.y) * Math.min(1, dt * 6);
+
+    if (cameraShake > 0) {
+      cameraShake = Math.max(0, cameraShake - dt * 1.4);
+      camera.position.x += (Math.random() - 0.5) * cameraShake * 1.2;
+      camera.position.y += (Math.random() - 0.5) * cameraShake * 1.2;
+    }
+    camera.lookAt(player.root.position.x, 1.0, player.root.position.z);
+
+    // 14. Update HUD
+    window.UIManager.updateHUD(state, {
+      isNight,
+      baseHp,
+      baseMaxHp,
+      activeBears: bears.length,
+      gameSpeed,
+      investorLanded: helicopter && helicopter.landed,
+      actionIcon: ctx.icon,
+      actionLabel: ctx.label,
+      activeQuest: getActiveQuestInfo()
+    });
+  }
+
+  function animate(now) {
+    animFrameId = requestAnimationFrame(animate);
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+    update(dt);
+    renderer.render(scene, camera);
+  }
+
+  // --- Public Game API for UI & Admin Panel ---
+  const gameApi = {
+    getState: () => state,
+    isInvestorLanded: () => !!(helicopter && helicopter.landed),
+    saveNow: () => saveGame(),
+
+    triggerManualAction() {
+      const ctx = findContextTarget();
+      performContextAction(ctx, true);
+    },
+
+    buyTool(kind, tier) {
+      const list = kind === 'axe' ? CFG.AXES : (kind === 'sword' ? CFG.SWORDS : CFG.PICKAXES);
+      const item = list.find((x) => x.tier === tier);
+      if (!item || state.cash < item.cost) return;
+      state.cash -= item.cost;
+      if (kind === 'axe') { state.axeTier = tier; player.equipTool('axe', item); }
+      if (kind === 'sword') { state.swordTier = tier; player.equipTool('sword', item); }
+      if (kind === 'pickaxe') { state.pickaxeTier = tier; player.equipTool('pickaxe', item); }
+      window.SoundFX.upgrade();
+      window.UIManager.showToast(`Equipped ${item.name}!`);
+      saveGame();
+    },
+
+    buyPlayerUpgrade(key) {
+      const u = CFG.PLAYER_UPGRADES[key];
+      const lv = state.upgrades[key];
+      if (!u || lv >= u.maxLevel) return;
+      const cost = Math.floor(u.baseCost * Math.pow(u.costMult, lv));
+      if (state.cash < cost) return;
+      state.cash -= cost;
+      state.upgrades[key]++;
+      window.SoundFX.upgrade();
+      saveGame();
+    },
+
+    buyBaseUpgrade() {
+      const next = CFG.BASE_TIERS.find((b) => b.level === state.baseLevel + 1);
+      if (!next || state.cash < next.cost) return;
+      state.cash -= next.cost;
+      state.baseLevel = next.level;
+      world.rebuildBase(state.baseLevel);
+      recalcBaseStats();
+      checkMilestoneUnlocks();
+      window.SoundFX.upgrade();
+      window.UIManager.showToast(`🏰 Built ${next.name}!`);
+      saveGame();
+    },
+
+    buyDefense(kind) {
+      const curLv = kind === 'fence' ? state.fenceLevel : state.towerLevel;
+      const next = CFG.DEFENSES[kind][curLv + 1];
+      if (!next || state.cash < next.cost) return;
+      state.cash -= next.cost;
+      if (kind === 'fence') {
+        state.fenceLevel++;
+        world.rebuildFence(state.fenceLevel);
+      } else {
+        state.towerLevel++;
+        world.rebuildTower(state.towerLevel);
+      }
+      recalcBaseStats();
+      window.SoundFX.upgrade();
+      window.UIManager.showToast(`🛡️ Built ${next.name}!`);
+      saveGame();
+    },
+
+    buyAutomation(key) {
+      const a = CFG.AUTOMATION[key];
+      const lv = state.automation[key];
+      if (!a || lv >= a.maxLevel) return;
+      const cost = a.costs[lv + 1];
+      if (state.cash < cost) return;
+      state.cash -= cost;
+      state.automation[key]++;
+      if (key === 'miner') world.rebuildMineTrack(state.automation.miner);
+      window.SoundFX.upgrade();
+      window.UIManager.showToast(`${a.icon} ${a.name} Upgraded!`);
+      saveGame();
+    },
+
+    claimQuest() {
+      const q = getActiveQuestInfo();
+      if (!q || q.current < q.target) return;
+      const reward = q.reward * CFG.getBiome(state.rebirths).mult;
+      state.questIndex++;
+      window.SoundFX.upgrade();
+      addCash(reward, player.root.position.x, player.root.position.z);
+      window.UIManager.showToast(`🎯 Quest Complete! +${CFG.formatMoney(reward)}`);
+      saveGame();
+    },
+
+    claimOfflineEarnings() {
+      if (pendingOfflineCash <= 0) return;
+      addCash(pendingOfflineCash);
+      window.SoundFX.cash();
+      window.UIManager.showToast(`Claimed ${CFG.formatMoney(pendingOfflineCash)} Offline Earnings!`);
+      pendingOfflineCash = 0;
+      saveGame();
+    },
+
+    performRebirth(forceAdmin) {
+      const target = CFG.getInvestorTarget(state.rebirths);
+      if (!forceAdmin && state.cash < target && !(helicopter && helicopter.landed)) return;
+      const nextRebirths = state.rebirths + 1;
+      const nextBiome = CFG.getBiome(nextRebirths);
+
+      state = createDefaultState();
+      state.rebirths = nextRebirths;
+      state.cash = nextBiome.startCash;
+      state.netWorth = nextBiome.startCash;
+      saveGame();
+
+      buildSceneEntities();
+      window.SoundFX.rebirth();
+      window.UIManager.showToast(`✨ Welcome to ${nextBiome.name} (x${nextBiome.mult} Income)!`);
+    },
+
+    toggleShadows() {
+      shadowsEnabled = !shadowsEnabled;
+      renderer.shadowMap.enabled = shadowsEnabled;
+      sunLight.castShadow = shadowsEnabled;
+      return shadowsEnabled;
+    },
+
+    // --- Secret Admin Panel API ---
+    adminAddCash(amount) {
+      addCash(amount, player.root.position.x, player.root.position.z);
+      window.SoundFX.cash();
+      window.UIManager.showToast(`Admin: +${CFG.formatMoney(amount)}`);
+      saveGame();
+    },
+    adminUnlockAll() {
+      state.bearUnlocked = true;
+      state.caveUnlocked = true;
+      state.baseLevel = 4;
+      world.rebuildBase(4);
+      world.updateZoneGates(true, true);
+      recalcBaseStats();
+      window.SoundFX.upgrade();
+      window.UIManager.showToast('Admin: All Zones & Shops Unlocked!');
+      saveGame();
+    },
+    adminMaxTools() {
+      state.axeTier = 8;
+      state.swordTier = 8;
+      state.pickaxeTier = 8;
+      player.equipTool('axe', CFG.AXES[7]);
+      window.SoundFX.upgrade();
+      window.UIManager.showToast('Admin: Max Tier 8 Tools Granted!');
+      saveGame();
+    },
+    adminSetSpeed(s) {
+      gameSpeed = s;
+      window.UIManager.showToast(`Admin: Game Speed x${s}`);
+    },
+    adminSpawnBears() {
+      state.bearUnlocked = true;
+      world.updateZoneGates(true, state.caveUnlocked);
+      for (let i = 0; i < 3; i++) {
+        const b = window.EntityFactory.createBear(scene, 19 + i * 3, -4 + i * 4, true);
+        b.raiding = true;
+        bears.push(b);
+      }
+      window.SoundFX.bearRoar();
+      window.UIManager.showToast('Admin: 3 Raiding Bears Spawned!');
+    },
+    adminSummonInvestor() {
+      summonInvestorHelicopter();
+    },
+    adminResetSave() {
+      try { localStorage.removeItem(CFG.SAVE_KEY); } catch (e) {}
+      state = createDefaultState();
+      gameSpeed = 1;
+      buildSceneEntities();
+      window.UIManager.showToast('Save Data Reset!');
+    }
+  };
+
+  // --- Bootstrap Engine ---
+  function initGame() {
+    loadGame();
+
+    const canvas = document.getElementById('game-canvas');
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.5, 160);
+    camera.position.set(0, 17.5, 19);
+
+    hemiLight = new THREE.HemisphereLight(0xffffff, 0x3b4d3b, 0.75);
+    scene.add(hemiLight);
+
+    sunLight = new THREE.DirectionalLight(0xfffbeb, 1.05);
+    sunLight.position.set(25, 38, 22);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
+    sunLight.shadow.camera.near = 5;
+    sunLight.shadow.camera.far = 110;
+    const d = 42;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    scene.add(sunLight);
+
+    buildSceneEntities();
+    window.UIManager.init(gameApi);
+    checkOfflineEarnings();
+
+    // Keyboard support for desktop testing
+    window.addEventListener('keydown', (e) => {
+      keysPressed[e.code] = true;
+      if (e.code === 'Space' || e.code === 'KeyE') {
+        window.SoundFX.unlock();
+        gameApi.triggerManualAction();
+      }
+    });
+    window.addEventListener('keyup', (e) => {
+      keysPressed[e.code] = false;
+    });
+
+    // Resize handling
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    // Auto-save every 10 seconds + on tab hide
+    if (autoSaveTimerId) clearInterval(autoSaveTimerId);
+    autoSaveTimerId = setInterval(saveGame, CFG.AUTO_SAVE_INTERVAL_MS);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) saveGame();
+    });
+
+    // Capacitor Landscape Lock & Immersive Status Bar (when running in Android APK)
+    try {
+      if (window.Capacitor && window.Capacitor.Plugins) {
+        if (window.Capacitor.Plugins.ScreenOrientation) {
+          window.Capacitor.Plugins.ScreenOrientation.lock({ orientation: 'landscape' }).catch(() => {});
+        }
+        if (window.Capacitor.Plugins.StatusBar) {
+          window.Capacitor.Plugins.StatusBar.hide().catch(() => {});
+        }
+      }
+    } catch (e) {}
+
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    lastTime = performance.now();
+    animFrameId = requestAnimationFrame(animate);
+  }
+
+  window.addEventListener('load', initGame);
+})();
+
+</script>
+</body>
+</html>
