@@ -26,25 +26,28 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install npm dependencies
-        run: npm install
-
-      - name: Add Android platform if missing
+      - name: Locate project and build APK
         run: |
+          PKG=$(find . -maxdepth 3 -name "package.json" | head -n 1)
+          if [ -z "$PKG" ]; then
+            echo "ERROR: package.json not found! Upload the unzipped files (package.json, capacitor.config.json, www/) to the repository first."
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$PKG")
+          echo "Found project in: $PROJECT_DIR"
+          cd "$PROJECT_DIR"
+
+          npm install
           if [ ! -d "android" ]; then
             npx cap add android
           fi
           npx cap sync android
 
-      - name: Configure Landscape Orientation & Fullscreen Immersive Mode
-        run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           if ! grep -q 'android:screenOrientation' "$MANIFEST"; then
             sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="sensorLandscape"/' "$MANIFEST"
           fi
+
           MAIN_ACT=$(find android/app/src/main/java -name "MainActivity.java" | head -n 1)
           if [ -n "$MAIN_ACT" ]; then
             cat << 'JAVAEOF' > "$MAIN_ACT"
@@ -87,9 +90,7 @@ jobs:
             sed -i 's/^          //' "$MAIN_ACT"
           fi
 
-      - name: Build Debug APK
-        working-directory: android
-        run: |
+          cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
@@ -97,5 +98,5 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: timber-tycoon-3d-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: "**/android/app/build/outputs/apk/debug/app-debug.apk"
           retention-days: 30
