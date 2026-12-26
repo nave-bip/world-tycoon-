@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -28,19 +29,18 @@ jobs:
 
       - name: Locate project and build APK
         run: |
-          if [ ! -f "www/index.html" ]; then
+          HTML_FILE=$(ls -t timber-tycoon-3d*.html 2>/dev/null | head -n 1)
+          if [ -n "$HTML_FILE" ]; then
+            echo "Building from latest HTML: $HTML_FILE"
+            rm -rf www
+            mkdir -p www
+            cp -f "$HTML_FILE" www/index.html
+          elif [ ! -f "www/index.html" ]; then
             ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
             if [ -n "$ZIP_FILE" ]; then
-              echo "Extracting $ZIP_FILE..."
               unzip -o -q "$ZIP_FILE" -d _extracted
               FOUND_WWW=$(find _extracted -type d -name "www" | head -n 1)
-              if [ -n "$FOUND_WWW" ]; then
-                cp -r "$FOUND_WWW" ./www
-              fi
-            elif [ -f "timber-tycoon-3d.html" ]; then
-              mkdir -p www && cp timber-tycoon-3d.html www/index.html
-            elif [ -f "index.html" ]; then
-              mkdir -p www && cp index.html www/index.html
+              [ -n "$FOUND_WWW" ] && cp -r "$FOUND_WWW" ./www
             fi
           fi
 
@@ -78,7 +78,7 @@ jobs:
               }
 
               @Override
-              public void onWindowFocusChanged(boolean hasFocus) {
+              protected void onWindowFocusChanged(boolean hasFocus) {
                   super.onWindowFocusChanged(hasFocus);
                   if (hasFocus) {
                       enableImmersiveMode();
