@@ -28,13 +28,24 @@ jobs:
 
       - name: Locate project and build APK
         run: |
-          PKG=$(find . -maxdepth 3 -name "package.json" | head -n 1)
-          if [ -z "$PKG" ]; then
-            echo "ERROR: package.json not found! Upload the unzipped files (package.json, capacitor.config.json, www/) to the repository first."
-            exit 1
+          if [ ! -f "www/index.html" ]; then
+            ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
+            if [ -n "$ZIP_FILE" ]; then
+              echo "Extracting $ZIP_FILE..."
+              unzip -o -q "$ZIP_FILE" -d _extracted
+              FOUND_WWW=$(find _extracted -type d -name "www" | head -n 1)
+              if [ -n "$FOUND_WWW" ]; then
+                cp -r "$FOUND_WWW" ./www
+              fi
+            elif [ -f "timber-tycoon-3d.html" ]; then
+              mkdir -p www && cp timber-tycoon-3d.html www/index.html
+            elif [ -f "index.html" ]; then
+              mkdir -p www && cp index.html www/index.html
+            fi
           fi
+
+          PKG=$(find . -maxdepth 3 -name "package.json" ! -path "./_extracted/*" | head -n 1)
           PROJECT_DIR=$(dirname "$PKG")
-          echo "Found project in: $PROJECT_DIR"
           cd "$PROJECT_DIR"
 
           npm install
