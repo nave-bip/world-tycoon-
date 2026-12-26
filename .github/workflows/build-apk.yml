@@ -28,19 +28,28 @@ jobs:
 
       - name: Locate project and build APK
         run: |
-          HTML_FILE=$(ls -t timber-tycoon-3d*.html 2>/dev/null | head -n 1)
+          echo "Files in repo:"
+          ls -la
+
+          HTML_FILE=$(find . -maxdepth 3 -name "*.html" ! -path "./node_modules/*" ! -path "./android/*" ! -path "./_extracted/*" | head -n 1)
           if [ -n "$HTML_FILE" ]; then
-            echo "Building from latest HTML: $HTML_FILE"
-            rm -rf www
+            echo "Building from HTML file: $HTML_FILE"
             mkdir -p www
-            cp -f "$HTML_FILE" www/index.html
-          elif [ ! -f "www/index.html" ]; then
+            if [ "$(realpath "$HTML_FILE")" != "$(realpath -m www/index.html)" ]; then
+              cp -f "$HTML_FILE" www/index.html
+            fi
+          else
             ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
             if [ -n "$ZIP_FILE" ]; then
               unzip -o -q "$ZIP_FILE" -d _extracted
               FOUND_WWW=$(find _extracted -type d -name "www" | head -n 1)
               [ -n "$FOUND_WWW" ] && cp -r "$FOUND_WWW" ./www
             fi
+          fi
+
+          if [ ! -f "www/index.html" ]; then
+            echo "ERROR: No .html file found in repository!"
+            exit 1
           fi
 
           PKG=$(find . -maxdepth 3 -name "package.json" ! -path "./_extracted/*" | head -n 1)
