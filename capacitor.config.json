@@ -1,0 +1,24 @@
+{
+  "appId": "com.timbertycoon3d.game",
+  "appName": "Timber Tycoon 3D",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#14261c"
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK"
+    },
+    "ScreenOrientation": {
+      "orientation": "landscape"
+    }
+  }
+}

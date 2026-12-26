@@ -1,0 +1,20 @@
+{
+  "name": "timber-tycoon-3d",
+  "version": "1.0.0",
+  "description": "Low-Poly 3D Tycoon Mobile Game (Landscape) built with Three.js and Capacitor",
+  "main": "www/index.html",
+  "scripts": {
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/screen-orientation": "^6.0.2",
+    "@capacitor/status-bar": "^6.0.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
